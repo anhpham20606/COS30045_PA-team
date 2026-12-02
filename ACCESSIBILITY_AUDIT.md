@@ -26,3 +26,13 @@ Design measures: Okabe-Ito road-user palette (colour-blind safe); every mark als
 | Keyboard-only walk-through of all 7 chapters | Manual | |
 | Screen reader pass (Ch1, Ch5) | NVDA or VoiceOver | |
 | 200% zoom and 360 px width | Browser | |
+
+
+## Automated checks run by the writer (v10, not a substitute for the browser tests above)
+| Check | File | Result |
+|---|---|---|
+| All 7 chapters render at 1200 px and 360 px width in jsdom, no console error, no "n.p.", NaN, undefined or unfilled token | tests/smoke.mjs | pass |
+| Label text on every data colour: best of white / ink, plus a halo for mid-tones (orange-red 4.3:1 and grey 4.2:1 without halo) | tests/contrast.mjs | pass |
+| Every number quoted in the text recomputed from the CSV files | tests/check_numbers.py | pass |
+| Chart text size | grep of font-size in js/ | all chart text >= 12 px |
+The browser tests in the table at the top (Lighthouse, axe, colour-blind simulation, keyboard walk-through, screen reader, 200% zoom) still have to be run by the team and recorded in Design Book 4.1.
