@@ -1,5 +1,5 @@
 /* utils.js | Shared helpers: formatters, figure cards, tooltip, keyboard focus, controls, resize.
-   Accessibility code is marked A11Y. GenAI: AI-assisted (Claude, Anthropic). Written by Claude from the team's prompts, then checked by the team. Prompt summary: js/config.js. */
+   Accessibility code is marked A11Y. GenAI: Claude (Anthropic) helped with the JavaScript, D3 charts and design of this file (it wrote and revised the code from the team's prompts); the team reviewed it. Declaration and prompt summary: js/config.js. */
 import { SRC } from "./config.js";
 
 export const fmt = d3.format(",");
@@ -182,6 +182,27 @@ export function slider(ctl, { min, max, value, label, cb }) {
   }
   return { set };
 }
+// A11Y: pick white or ink text, whichever has the higher WCAG contrast against the fill (replaces a fixed lightness threshold)
+const luminance = (css) => {
+  const { r, g, b } = d3.rgb(css);
+  const lin = (v) => ((v /= 255) <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4));
+  return 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b);
+};
+export const contrastRatio = (a, b) => {
+  const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x);
+  return (hi + 0.05) / (lo + 0.05);
+};
+export const contrastText = (fill) => (contrastRatio(fill, "#ffffff") >= contrastRatio(fill, "#1B1B3A") ? "#ffffff" : "#1B1B3A");
+// A11Y: label text on a data colour: best of white / ink plus a thin halo in the opposite colour, so mid-tone fills (grey, orange-red) still read clearly
+export function halo(selection, fillOf) {
+  const text = (d) => contrastText(fillOf(d));
+  return selection
+    .style("fill", text)
+    .style("stroke", (d) => (text(d) === "#ffffff" ? "#1B1B3A" : "#ffffff"))
+    .style("stroke-width", 3)
+    .style("paint-order", "stroke")
+    .style("stroke-linejoin", "round");
+}
 export const axisStyle = (g) => g.attr("class", "ax");
 
 // Linked highlighting: dim every element in the chapter whose data-g differs from the chosen group
@@ -199,13 +220,16 @@ export function fillTokens(D) {
   const tokens = {
     age65_2017: f(traumaValue(D, "T9", 2017, "65-74 years"), 1),
     age65_2021: f(traumaValue(D, "T9", 2021, "65-74 years"), 1),
+    age75_2017: f(traumaValue(D, "T9", 2017, "≥ 75 years"), 1),
+    age75_2021: f(traumaValue(D, "T9", 2021, "≥ 75 years"), 1),
+    age1725_2021: f(traumaValue(D, "T9", 2021, "17-25 years"), 1),
     remote_2021: f(traumaValue(D, "T20", 2021, "Remote")),
     regional_2021: f(traumaValue(D, "T20", 2021, "Regional")),
     major_2021: f(traumaValue(D, "T20", 2021, "Major Cities")),
     aihw_2021: fmt(traumaValue(D, "T6", 2021, "Australia") ?? 0),
-    bitre_2021: fmt(D.summary.find((d) => d.year === 2021).hospitalisations),
+    bitre_2021: fmt(D.summary.find((d) => d.year === 2021)?.hospitalisations ?? 0),
   };
-  document.querySelectorAll("#story p, #story details p, #deathsSrc").forEach((el) => {
+  document.querySelectorAll("#story p, #story td, #deathsSrc, .tok").forEach((el) => {
     if (el.innerHTML.includes("{{")) el.innerHTML = el.innerHTML.replace(/\{\{(\w+)\}\}/g, (m, k) => tokens[k] ?? m);
   });
 }

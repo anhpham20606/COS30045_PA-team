@@ -2,7 +2,7 @@
    It is drawn BEHIND the cards (z-index -1) so it appears to enter each chart at a numbered gate on the top edge and leave at an arrow gate on the bottom edge.
    Scrolling "drives" a small car along the road and lights up the yellow centre line; gates turn white (to do) / yellow (you are here) / green (done).
    Pure decoration (aria-hidden): the story itself is unchanged for keyboard and screen-reader users. Honors prefers-reduced-motion (road fully lit, no car).
-   GenAI: AI-assisted (Claude, Anthropic). Written by Claude from the team's prompts, then checked by the team. Prompt summary: js/config.js. */
+   GenAI: Claude (Anthropic) helped with the JavaScript, D3 charts and design of this file (it wrote and revised the code from the team's prompts); the team reviewed it. Declaration and prompt summary: js/config.js. */
 
 const NS = "http://www.w3.org/2000/svg";
 const GRID = 8; // everything snaps to an 8px grid = pixel look
@@ -16,6 +16,10 @@ function node(tag, attrs = {}, parent) {
   if (parent) parent.appendChild(n);
   return n;
 }
+
+const inGov = () => document.documentElement.dataset.aud === "gov"; // the road is not drawn or updated in the government view
+let rebuildRoad = () => {};
+export const refreshTrail = () => rebuildRoad(); // called after the audience changes
 
 export function initTrail() {
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches; // A11Y
@@ -72,6 +76,7 @@ export function initTrail() {
     roadW = 16;
 
   function build() {
+    if (inGov()) return;
     const sy = scrollY,
       H = innerHeight;
     const firstChapter = document.querySelector(".chapter");
@@ -251,7 +256,7 @@ export function initTrail() {
   }
 
   function update() {
-    if (!L) return;
+    if (!L || inGov()) return;
     const R = scrollY + innerHeight * 0.5; // reading line
     let s = reduce ? L : lengthFor(R);
     s = Math.round(s / 4) * 4; // stepped = pixel feel
@@ -290,6 +295,7 @@ export function initTrail() {
     cancelAnimationFrame(tb);
     tb = requestAnimationFrame(build);
   };
+  rebuildRoad = rebuild;
   addEventListener("scroll", onScroll, { passive: true });
   addEventListener("resize", rebuild);
   new ResizeObserver(rebuild).observe(document.body); // charts redraw, <details> open/close, fonts load: page height changes
