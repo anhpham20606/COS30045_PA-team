@@ -1,8 +1,8 @@
-/* ch4_agesex.js | Chapter 4: animated population pyramid (year slider) + custom Sankey (age group -> road user).
+/* ch4_agesex.js | Chapter 4: animated population pyramid (year slider), rate dumbbell (counts vs risk, Table 9) + custom Sankey (age group -> road user).
    (The remoteness chart moved to Chapter 5, "Where?", where it belongs.)
-   GenAI: AI-assisted (Claude, Anthropic). Written by Claude from the team's prompts, then checked by the team. Prompt summary: js/config.js. */
+   GenAI: Claude (Anthropic) helped with the JavaScript, D3 charts and design of this file (it wrote and revised the code from the team's prompts); the team reviewed it. Declaration and prompt summary: js/config.js. */
 import { C, KEYS, COL, SEX_COL, AGES, group } from "../config.js";
-import { fmt, pct, makeFig, addTable, svgIn, tipOn, slider, onResize } from "../utils.js";
+import { fmt, pct, makeFig, addTable, svgIn, tipOn, slider, onResize, traumaValue } from "../utils.js";
 
 export function render(el, D) {
   const rows = D.agesex.filter((d) => d.age_group !== "Other/unknown"); // unknown age is excluded from charts
@@ -11,11 +11,17 @@ export function render(el, D) {
 
   const pyramidFig = makeFig(el, {
     title: "Who is hurt, by age and sex",
-    sub: "Hospitalisations by age group: women left, men right (colour = sex). Dashed outline = 2011, for comparison",
+    sub: "Case counts by age group: women left, men right (colour = sex). Dashed outline = 2011. Counts, not risk: age groups differ in width (0–7 spans 8 years, 40–64 spans 25).",
     cls: "c4",
   });
+  // Rates by age group (AIHW Table 9, 2017-2021): the risk view that the count charts above cannot give
+  const rateFig = makeFig(el, {
+    title: "Counts rose, but rates did not: risk by age group",
+    sub: "Hospitalised injuries per 100,000 people of the same age, 2017 (white dot) vs 2021 (dark dot). Right: % change in the rate and in BITRE case counts over the same years.",
+    src: "Source: Road Safety Data Hub, Road Trauma Australia 2024 (Sept 2025), Table 9 (AIHW injury data, ABS population) for rates; BITRE Hospitalised Injury Data for counts. Different releases, never combined in one count.",
+  });
   const sankeyFig = makeFig(el, {
-    title: "Which age groups ride, walk or drive into hospital",
+    title: "From age group to road user",
     sub: "Flow from age group to road user for the selected year (Sankey; colour = road user). Highlights the road user chosen in the filter above",
   });
 
@@ -288,6 +294,47 @@ export function render(el, D) {
     });
   }
 
+  // ---------- rate dumbbell (Table 9, read from data/road_trauma_rates.csv) ----------
+  const RATE_GROUP = { "0-7": "0-7 years", "8-16": "8-16 years", "17-25": "17-25 years", "26-39": "26-39 years", "40-64": "40-64 years", "65-74": "65-74 years", "75+": "≥ 75 years" };
+  const rateRows = AGES.map((a) => {
+    const r17 = traumaValue(D, "T9", 2017, RATE_GROUP[a]),
+      r21 = traumaValue(D, "T9", 2021, RATE_GROUP[a]);
+    const count = (yr) => d3.sum(rows.filter((d) => d.year === yr && d.age_group === a), (d) => d.hospitalisations);
+    return { a, r17, r21, dRate: r17 && r21 ? (r21 / r17 - 1) * 100 : null, dCount: count(2017) ? (count(2021) / count(2017) - 1) * 100 : null, c17: count(2017), c21: count(2021) };
+  });
+  addTable(
+    rateFig,
+    ["Age group", "Rate 2017", "Rate 2021", "Rate change", "Cases 2017", "Cases 2021", "Case change"],
+    rateRows.map((d) => [d.a, d.r17 == null ? "n/a" : d.r17.toFixed(1), d.r21 == null ? "n/a" : d.r21.toFixed(1), d.dRate == null ? "n/a" : pct(d.dRate), fmt(d.c17), fmt(d.c21), pct(d.dCount)]),
+  );
+  function drawRates() {
+    const have = rateRows.every((d) => d.r17 != null && d.r21 != null);
+    if (!have) {
+      d3.select(rateFig.box).selectAll("*").remove();
+      d3.select(rateFig.box).append("p").attr("class", "note").text("Age rates are not available (data/road_trauma_rates.csv did not load).");
+      return;
+    }
+    const compact = (rateFig.box.clientWidth || 300) < 520;
+    const s = svgIn(rateFig.box, rateRows.length * 46 + 44, { t: 30, r: compact ? 104 : 150, b: 8, l: compact ? 52 : 70 }, "Dumbbell chart of the injury rate per 100,000 by age group, 2017 and 2021: rates fell or stayed flat for most adult age groups");
+    const x = d3.scaleLinear([0, d3.max(rateRows, (d) => Math.max(d.r17, d.r21)) * 1.08], [0, s.w]); // zero-based axis
+    const y = d3.scaleBand(AGES, [0, s.h]).padding(0.3);
+    s.g.append("g").attr("class", "ax").call(d3.axisTop(x).ticks(compact ? 4 : 6));
+    const row = s.g.selectAll("g.rr").data(rateRows).join("g").attr("class", "rr").attr("transform", (d) => `translate(0,${y(d.a) + y.bandwidth() / 2})`);
+    row.append("text").attr("x", -10).attr("y", 5).attr("text-anchor", "end").attr("font-size", 14).attr("font-weight", 700).text((d) => d.a);
+    row.append("line").attr("x1", (d) => x(d.r17)).attr("x2", (d) => x(d.r21)).attr("stroke", C.ink).attr("stroke-width", 5);
+    row.append("circle").attr("cx", (d) => x(d.r17)).attr("r", 8).attr("fill", "#fff").attr("stroke", C.ink).attr("stroke-width", 3);
+    row.append("circle").attr("cx", (d) => x(d.r21)).attr("r", 9).attr("fill", C.ink).attr("stroke", C.ink).attr("stroke-width", 3);
+    // right-hand labels: rate change (bold) and count change (regular)
+    const lab = row.append("text").attr("x", s.w + 14).attr("font-size", 13);
+    lab.append("tspan").attr("x", s.w + 14).attr("dy", "-0.1em").attr("font-weight", 700).text((d) => `rate ${pct(d.dRate)}`);
+    lab.append("tspan").attr("x", s.w + 14).attr("dy", "1.25em").text((d) => `cases ${pct(d.dCount)}`);
+    tipOn(row, (d) => `<b>Ages ${d.a}</b><br>Rate: ${d.r17.toFixed(1)} → ${d.r21.toFixed(1)} per 100,000 (${pct(d.dRate)})<br>Cases: ${fmt(d.c17)} → ${fmt(d.c21)} (${pct(d.dCount)})`);
+  }
+
   drawPyramid();
-  onResize(drawPyramid);
+  drawRates();
+  onResize(() => {
+    drawPyramid();
+    drawRates();
+  });
 }

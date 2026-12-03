@@ -1,10 +1,11 @@
 /* transitions.js | Scroll-linked vehicle strips (400px high, 100% wide). Honors prefers-reduced-motion.
-   GenAI: AI-assisted (Claude, Anthropic). Written by Claude from the team's prompts, then checked by the team. Prompt summary: js/config.js. */
+   GenAI: Claude (Anthropic) helped with the JavaScript, D3 charts and design of this file (it wrote and revised the code from the team's prompts); the team reviewed it. Declaration and prompt summary: js/config.js. */
 export function initTransitions() {
   const strips = [...document.querySelectorAll(".strip")];
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches; // A11Y
   const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
   function update() {
+    if (document.documentElement.dataset.aud === "gov") return; // strips are hidden in the government view
     strips.forEach((s) => {
       const veh = s.querySelector(".veh"),
         cap = s.querySelector(".cap");

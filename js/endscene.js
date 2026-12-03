@@ -1,5 +1,5 @@
 /* endscene.js | Scroll-linked END scene: workers abseil down, rope texture runs, sign arrives.
-   Honors prefers-reduced-motion (static final pose). GenAI: AI-assisted (Claude, Anthropic). Written by Claude from the team's prompts, then checked by the team. Prompt summary: js/config.js. */
+   Honors prefers-reduced-motion (static final pose). GenAI: Claude (Anthropic) helped with the JavaScript, D3 charts and design of this file (it wrote and revised the code from the team's prompts); the team reviewed it. Declaration and prompt summary: js/config.js. */
 export function initEndScene() {
   const stage = document.querySelector(".end-stage"),
     row = document.getElementById("endRow");
@@ -7,6 +7,7 @@ export function initEndScene() {
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches; // A11Y
   const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
   function update() {
+    if (document.documentElement.dataset.aud === "gov") return; // END scene is hidden in the government view
     const r = stage.getBoundingClientRect(),
       H = stage.clientHeight;
     const p = reduce ? 1 : clamp((innerHeight - r.top) / Math.min(innerHeight, H), 0, 1); // 0 = just entering, 1 = fully in view

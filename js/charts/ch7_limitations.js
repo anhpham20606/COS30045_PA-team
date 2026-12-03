@@ -1,19 +1,19 @@
 /* ch7_limitations.js | Chapter 7: recap table (links back to each question), five limitation cards (native <details>)
    and a "where to look next" table.
-   GenAI: AI-assisted (Claude, Anthropic). Written by Claude from the team's prompts, then checked by the team. Prompt summary: js/config.js. */
+   GenAI: Claude (Anthropic) helped with the JavaScript, D3 charts and design of this file (it wrote and revised the code from the team's prompts); the team reviewed it. Declaration and prompt summary: js/config.js. */
 // What the story found, one row per chapter (numbers verified against the CSV files)
 const RECAP = [
   ["1", "Is it getting worse?", "Up 16% since 2011, but almost all of the rise came by 2017. Flat since."],
-  ["2", "What did COVID change?", "April 2020 was 32% below April 2019; lower again Jul–Oct 2021."],
+  ["2", "What happened in 2020 and 2021?", "April 2020 was 32% below April 2019; 6% to 11% lower again Jul–Oct 2021."],
   ["3", "Who gets hurt?", "Cyclists +51% (share 16% to 21%), motorcyclists +17% (share flat), pedestrians −15%."],
-  ["4", "Which ages and sex?", "About 65% men. Counts: ages 65–74 +53%, ages 17–25 flat, cyclists 40–64 +68% (counts, not risk)."],
-  ["5", "Where?", "NT 286 and Qld 200 cases per 100,000 in 2021. Major Cities +21%, Remote −4% (counts)."],
-  ["6", "First Nations people?", "Counts +90% vs +15%, but no population data, so risk is unknown. 2014 is understated."],
+  ["4", "Which ages and sex?", "About 65% men. Counts: ages 65–74 +53%, ages 75+ +29%, ages 26–64 +15% to +22%, ages 17–25 flat, cyclists 40–64 +68% (counts, not risk)."],
+  ["5", "Where?", "NT 286 and Qld 200 cases per 100,000 in 2021. Remote areas have the highest rate ({{remote_2021}} vs {{major_2021}} in Major Cities) although their counts fell 4% (Major Cities +21%)."],
+  ["6", "First Nations people?", "Counts +90% vs +15% from 2011 (+58% vs +16% from 2012), but no population data, so risk is unknown. 2014 is understated; road-user percentages are shown only where no count is withheld."],
 ];
 const CARDS = [
   [
     "Counts, not rates",
-    "Most charts show counts. States with larger populations have more cases, so only Chapter 5 uses rates (per 100,000), and those are crude.",
+    "Most charts show counts. States with larger populations have more cases, so the state charts in Chapter 5 use rates (per 100,000), and those are crude. Chapter 4 quotes one rate from a different AIHW release as text, and Chapter 5 plots the remoteness rates from that release as their own chart, never combined with the BITRE counts.",
   ],
   [
     "Series breaks",
@@ -25,7 +25,7 @@ const CARDS = [
   ],
   [
     "Two data releases",
-    "The charts use the BITRE September 2023 release. The newer AIHW tables (Road Trauma Australia 2024) revise totals slightly (2021: 39,112 vs 39,505). They supply only the road deaths in Chapter 1 and the rates quoted in Chapters 4 and 5, and are never mixed into one count. Hospital cases here exclude patients who died in hospital within 30 days.",
+    "The charts use the BITRE September 2023 release. The newer AIHW tables (Road Trauma Australia 2024) revise totals slightly (2021: {{aihw_2021}} vs {{bitre_2021}}). They supply only the road deaths in Chapter 1, the age rate quoted in Chapter 4 and the remoteness rates in Chapter 5, and are never mixed into one count. Hospital cases here exclude patients who died in hospital within 30 days.",
   ],
   [
     "Crude rates and no exposure data",
