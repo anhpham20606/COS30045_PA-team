@@ -1,90 +1,58 @@
 # Beyond the Fatality Numbers: Who Is Being Hurt on Australia's Roads? (2011–2021)
-COS30045 Data Visualisation Project. D3 v7 scroll story, 7 chapters, pixel style.
+COS30045 Data Visualisation Project, team "Pa" (Pham Huy Phuc 105715493, Pham Anh 105977992). D3 v7 pixel-art data story, **version v20 (story arc on the v19 multi-page site)**.
 
 ## Run locally
-`python -m http.server 8000` then open http://localhost:8000 (ES modules and CSV loading need a server, not file://).
+`python -m http.server 8000`, then open http://localhost:8000 (ES modules and CSV loading need a server, not file://).
+Add `?view=gov` or `?view=public` before the `#` to skip the audience chooser, e.g. `http://localhost:8000/index.html?view=public#/c/cyclists`.
+
+## What the site is (v19)
+One page per view, hash routes (shareable, Back button works):
+| URL | Page |
+|---|---|
+| `#/` | Overview: hero, hook (deaths vs hospital cases, with a bridge to When), **chapter selector grouped under the 4 act labels**, finale, end scene. `#/?at=finale` opens it at the finale |
+| `#/c/when`, `#/c/where` | Context chapters (Act 1 and 2): page shell + one chart (monthly cases; cases by remoteness), bridge, no fixed linked-view bar |
+| `#/c/<slug>?y=&a=&s=&st=` | Road-user chapters (Act 3): `cyclists`, `pedestrians`, `motorcyclists`, `cars`, `small` (vans, trucks and buses on one page, `?ru=vans\|heavy\|buses`; the old `#/c/vans`, `#/c/heavy`, `#/c/buses` redirect there). The query holds the linked-view state (year, age, sex, state) |
+| `#/explore` | Filter dashboard (year, road user, sex, age) |
+
+**Chapter page** (js/chapter.js)
+1. **Vehicle intro**: the chapter's pixel vehicle drives across the screen (js/transitions.js), skippable; not played with `prefers-reduced-motion` or in the policy view.
+2. **Story map** (js/storymap.js): the four charts sit in ONE window, staggered (2 x 2 with columns of different widths, 1 x 4 high/low on wide short windows, stacked on phones). A pixel road links chart 1 to 4 (START to ACTION PLAN) and a sprite of the chapter's vehicle drives along it, below the cards so it never covers data. Pause button; parked when reduced motion is on. Layout recomputes on resize; cards never overlap (tests/layout.mjs).
+3. **Fixed LINKED VIEW bar** (js/linkedbar.js): `position: fixed; bottom: 0`. Year slider + Play, sex, age, state, Reset; clicking a mark in a chart moves the controls. Its height is published as `--barh`, so the page keeps free space under the Action Plan and footer.
+4. **Action Plan** (js/actions.js) for that road user only: key findings, one Suggested Recommendation, a 3-step plan tagged DATA / PRACTICE, data still needed. Each item: **Show on the chart** (scrolls to the map, selects the data point, fades the other charts, blinking frame + "look here" ring, banner explaining why the number leads to the advice, **Remove highlight** button or Esc), **Read the source** button with one sentence on how the article relates to the finding, APA 7 in-text citation, and the chapter's APA 7 reference list.
+5. Previous / next chapter buttons.
+
+**Story arc (v20)**: Hook -> Act 1 WHEN -> Act 2 WHERE -> Act 3 WHO -> Act 4 ACTION (the finale). The chapter order lives in ONE place, `CHAPTERS` in js/config.js (`{slug, type, title, bridgeText}` plus act, short name, icon); the top nav, footer, overview selector, badges (`CHAPTER n / 7`, `ACT 3 · WHO · Cyclists`), previous / next and router all read it. A slim **progress trail** (js/arc.js, `<nav id="trail">`, one Tab stop per step, `aria-current="step"`) is on every page, and every step ends with a **bridge** (what we found, the question it raises, a Next button; numbers computed from the CSVs).
+
+**Footer** (js/footer.js): data sources (APA 7), quick links to every chapter, project information, all references.
 
 ## Structure
-index.html · css/style.css · js/{config,data,utils,transitions,endscene,trail,main}.js · js/vendor/d3.min.js (D3 v7.9.0, local) · js/charts/ch1..ch7 · data/*.csv (KNIME exports) · assets/img/*.png (pixel art)
+`index.html` · `css/style.css` (base pixel style, audience chooser, gov theme, dashboard) · `css/narrative.css` (opening and finale) · `css/chapter.css` (v19 layout) ·
+`js/` : `arc.js` (v20: progress trail, bridges, badges) · `context.js` (v20: When / Where pages) · `main.js` boot + routes · `router.js` · `chapter.js` · `storymap.js` · `linkedbar.js` · `actions.js` · `refs.js` (APA 7 sources, only ones seen on the publisher's page) · `home.js` · `footer.js` · `transitions.js` (vehicle intro) · `roaduser.js` (the four charts) · `narrative.js` · `dashboard.js` · `audience.js` · `endscene.js` · `config.js` (palette, chapter text, GenAI declaration) · `data.js` · `facts.js` (every number is computed from the CSVs) · `utils.js` · `vendor/d3.min.js`.
+`data/` holds the 11 KNIME exports. **`road_trauma_rates.csv` was removed in v19**: nothing fetches or computes from it. Remoteness is shown as counts (`national_year_remoteness.csv`), state rates come from `state_year.csv`, months from `national_monthly.csv`, totals from `national_year_summary.csv`, deaths from `road_deaths_year.csv`.
+
+## Tests (run before every submission)
+`python3 tests/check_numbers.py` (numbers recomputed from the CSVs) · `node tests/layout.mjs` (story-map layout for 18 window sizes: no overlap, inside the map, gutters for the road) · `cd tests && npm i && node smoke.mjs` and `node smoke.mjs 390` (every route, Action Plan, highlight round trip, URL state, footer, no reference to the removed file) · `node tests/contrast.mjs` (data colours and v19 UI pairs, WCAG 4.5:1). All pass on v19. The writer also ran the site in headless Chromium at 1366x650, 1440x800, 1024x700, 820x1000 and 390x780 (reduced motion on) and checked screenshots; Lighthouse / axe / screen-reader checks are still the team's to run (ACCESSIBILITY_AUDIT.md).
 
 ## Data
 - BITRE Hospitalised Injury Data (AIHW National Hospital Morbidity Database), 2011–2021: https://www.bitre.gov.au/publications/ongoing/hospitalised-injury
-- ABS population for rates (Chapter 5): National, state and territory population (cat. 3101.0), Table 4, ERP at 30 June (file 310104.xlsx, joined in KNIME, exported as data/state_year.csv).
-- data/road_deaths_year.csv (columns `year,deaths`, 2011–2021): from Annual_Trauma_Report_Tables_2024.xlsx, sheet T4 (Road Safety Data Hub, Road Trauma Australia 2024, Sept 2025; source ARDD): https://datahub.roadsafety.gov.au/reporting/annual-trauma. Chapter 1 compares hospitalised cases and road deaths, both indexed to 2011 = 100 (cases +16%, deaths -12%). Add the xlsx to the KNIME workflow too. Note: the newer AIHW tables in that file revise some hospital counts slightly (2021: 39,112 in Table 6, verified, vs 39,505 in the Sept 2023 release); this site uses the Sept 2023 release required by the brief.
+- ABS population for state rates: National, state and territory population (cat. 3101.0), Table 4, ERP at 30 June (310104.xlsx, joined in KNIME, exported as data/state_year.csv).
+- data/road_deaths_year.csv (columns `deaths,year`): Annual_Trauma_Report_Tables_2024.xlsx, sheet T4 (Road Safety Data Hub, Road Trauma Australia 2024, Sept 2025).
+Full APA 7 entries: footer of the site and js/refs.js.
 
-## Fact check (verified against the CSVs)
-34,033 → 39,505 (+16%); 2017 = 39,339; Apr 2020 2,357 vs Apr 2019 3,488 (−32%); cyclists 5,391 → 8,163 (+51%); pedestrians 2,754 → 2,334 (−15%);
-men 64–66% each year; ages 65–74 1,968 → 3,018 (+53%); 17–25 8,094 → 8,010; cyclists 40–64 +68%; 2021 rates NT 286, Qld 200; remoteness Major Cities +21%, Regional +9%, Remote −4%;
-First Nations 1,167 → 2,220 (+90%), non-Indigenous 31,997 → 36,755 (+15%); road deaths 1,277 → 1,130 (−12%).
+## Before you submit (team checklist)
+- Open every link in js/refs.js once. The DOIs and the WHO link of the six academic / WHO sources were looked up on the publishers' pages by the writer on 2 Dec 2026; `nrss2021`, `bitre2023a/b`, `aihw`, `abs2026`, `roadsafetyhub2025` come from earlier versions and were NOT re-opened.
+- The overseas studies (Canada, US, Cochrane reviews) support the PRACTICE steps only; the text says they cannot be tested with this dataset.
+- Replace the GitHub link in js/footer.js if the repository URL differs.
 
-## Changes in this version (review against the rubric)
-- Story: Chapter 1/2 messages corrected to "rose until 2017, then levelled off"; causal COVID claim hedged; recap table in Chapter 7; remoteness moved to Chapter 5; state × road-user data now used (click a state).
-- Bugs fixed: NT rates above 300 overflowed Chapter 5 scales; Chapter 7 deaths chart stuck at 300px; Chapter 3 "Share" labels; mobile nav overflow; tile click was overridden by the tooltip handler.
-- Accessibility: roving tabindex (one Tab stop per chart, arrow keys inside), Esc closes tooltip, keyboard select on map, table captions/scope.
-- Colour: road-user hues only for road users; sex, First Nations and totals use neutral inks.
-- Code: formatted, section comments, descriptive names, GenAI prompt log at the top of js/config.js.
+## Version history (short)
+- v1-v14: scroll story, accessibility audit, number checks, public / government audiences. v15-v16: one chapter per road user, linked charts, Explore. v17-v18: dashboard linking, opening and finale.
+- **v20 (part 3)**: chapter Smaller groups (`#/c/small`): an intro with ONE indexed chart (2011 = 100: vans and utes, heavy transport, buses; `js/small.js`), the sentence "These three groups are small, so read exact counts, not percentages.", and a `role="tablist"` (Left/Right/Home/End move focus, Enter/Space/click open a group; hrefs keep `?ru=` and the selected `?y=`; the story map is the tabpanel). Switching tabs keeps the scroll position and returns focus to the open tab. "under 1%" (vans) and "under 0.5%" (buses) are computed by `underPct()` in `js/config.js`; `tests/check_numbers.py` recomputes them from the CSVs. Story map, Action Plan, "Show on the chart" and the First Nations small-count message are unchanged.
+- **v20 (part 2C)**: chapter Where (`#/c/where`, `js/where.js`) now has two charts. (i) 2021 crude state rate per 100,000 as a sorted lollipop; Vic (2012) and NSW (2017) are open hatched markers with a "series break" tag and a dashed stem, grey diamonds show 2011 only for the 6 states without a break; the title names the highest state and the lowest state with consistent counting (WA), never "lowest NSW". (ii) ONE remoteness chart: cases indexed to 2011 = 100 for Major Cities, Regional and Remote (direct labels, raw counts in the tooltip and table, "Remote is a small base" note), with Missing (home area not recorded; 546 cases in 2011 = 34,033 minus the three classes, 629 in 2021) as its own grey strip on its own scale below, because on the same axis it would flatten the other lines. Counts only: no population by remoteness, so no higher or lower risk. The policy-view brief now says "Lowest with consistent counting" and names the series breaks. `stateRateRange().lo` is the lowest state WITHOUT a series break.
+- **v20 (step 4)**: Hook unit chart on ONE scale (1 square = 500 for hospital cases and road deaths; ratio line kept). Finale headline and text are computed: cyclists account for about half of the net rise (+2,772 of +5,472), 65+ growth is from a small base, 97% of the 2011-2021 rise had happened by 2017 and 2017-2021 is almost flat (partly the NSW counting change). One act numbering (`ACTS`, `HOOK_ACT`, `ARC`, `actChip()` in `js/config.js`) feeds the chips, the trail numbers (Hook = dot, then 1-4), the overview act groups and heading. Cyclists chapter: value labels no longer touch the card edge, the Australia label sits above the bars, and % labels no longer sit on the dashed line (label positions only, in `drawAge`, `drawState`, `drawFn`).
+- **v20 (part 2B)**: chapter When (`#/c/when`, `js/when.js`) now has three linked views: (i) year x month heatmap in a blue ramp (changed from grey on the team's request) with the lowest month (Apr 2020) and Jul-Oct 2021 outlined in violet, (ii) % change vs the same month of 2019 for 2020 and 2021 (fixed axis -40% to +15%, zero line, end labels pushed apart), (iii) diverging bars of annual change 2020 vs 2019 by road user (road-user colours, sorted, % and counts). Pointing at or focusing a month in (i) or (ii) marks it in both. Heatmap: arrow keys (Left/Right month, Up/Down year, Home/End), Esc closes the tooltip and clears the month. The old overlapping lines are gone from `narrative.js`.
+- **v20 (part 2A + 2D)**: Hook chart redrawn (unit chart 2011 vs 2021: 1 square = 500 hospital cases in ink, road deaths in a separate small block in `C.death`, 1 small square = 50; plus one thin line "hospital cases per road death", 2011 = 26.7, 2021 = 35.0, zero-based axis, series breaks marked). Legend outside the plot, direct labels, one Tab stop per chart, data table, no scroll-in animation under prefers-reduced-motion. The orange-red underline of the dialogue highlight was removed (orange is for cyclists only). Pixel-font headings, badges and labels now wrap instead of clipping; checked from 320 to 1440 px with `tests/headings_check.py` (Playwright + Chromium, optional: `python3 -m http.server 8123`, then `python3 tests/headings_check.py`).
+- **v20 (part 1)**: story arc and navigation: one chapter order in `CHAPTERS`, progress trail, bridges, When / Where context pages (the old "Two quick checks" block left the overview), vans / heavy / buses merged into `#/c/small`. Chart designs unchanged; Hook, When and Where charts are redesigned in the next steps.
+- **v19**: multi-page routes, story map with pixel road and driving vehicle, fixed linked-view bar, per-chapter Action Plan with chart highlight and APA 7 citations, complete footer, `road_trauma_rates.csv` removed, tests and documents updated.
 
 ## GenAI declaration
-Written by Claude (Anthropic) from the team prompts and checked by the team. Plain-language declaration: GENAI_DECLARATION.md and top of js/config.js. Team name, names/IDs and GitHub link are in the footer of index.html.
-
-
-## Changes in v5 (consistency review)
-- Ch1: new indexed chart (deaths -12% vs hospital cases +16%); "people" changed to "cases"; note on ratio definition and Victoria 2012 baseline.
-- Ch2/Ch3/Ch4/Ch6: causal or over-strong wording removed (COVID, "least protection", older adults, First Nations 2014); Ch4 states counts are not risk.
-- Ch3: stacked-area direct labels, new stack order; Ch4: "Show cyclists only" button, Sankey labels no longer overlap.
-- Ch5: ranking marks series-break states with *; sparkline dashes only the break year; remoteness caveat (counts, not rates).
-- Ch6: 2014 annotated on the line chart. Ch7: deaths-in-care chart removed, policy row replaced by exposure data.
-- Bridge text uses the readable body font. Still to fill in by the team: team name, names/IDs and GitHub link in index.html.
-
-
-## Changes in v6 (data sources)
-- Source lines updated (index.html footer, Chapter 1 captions, Chapter 5 remoteness caption, data.js, README) to cite Road Safety Data Hub, Road Trauma Australia 2024 with the URL.
-- Text now quotes two rates from the same workbook (not plotted, 2017-2021 only): Table 9 (ages 65-74: 128.8 to 122.6 per 100,000) and Table 20 (remoteness 2021: Remote 221.8, Regional 169.9, Major Cities 140.7). They come from a different release than the BITRE counts and are never mixed in a chart. Cite both tables in the Design Book data section.
-- Not used: hospitalised data for 2022 (35,815) because the brief covers 2011-2021.
-
-## Changes in v7 (pixel road)
-- New js/trail.js + "Pixel road" block at the end of css/style.css: a road runs from the START sign through every chart card (gates STOP 1.1 ... 7.2) to the FINISH line. Scrolling drives a small car and lights the yellow centre line; current card gets an orange shadow.
-- makeFig no longer sets inline margin (spacing now in CSS so the road has room between cards).
-
-## Changes in v8 (rubric review)
-- No "n.p." shown in charts: withheld counts appear as a dash, an open dashed bar ("at least") or an open marker; wording is "withheld".
-- Story: Ch3/Ch7 corrected (only cyclists gained share; motorcyclists flat). Ch1 reduced to 2 charts (duplicate bars and ratio removed). Ch4 pyramid shows 2011 outline and a readout of the headline numbers. Ch5 ranking lists series-break states last (open bars); remoteness chart shows 2021 rates (Table 20) beside the count change. Ch7 limits updated (two releases).
-- Colour: violet accent for selection and 2020; vermillion only for Pedal cyclist; rate map in greys.
-- Accessibility: svg role=group, marks role=img with labels, chart text >= 12-13px; see ACCESSIBILITY_AUDIT.md.
-
-
-## Changes in v9 (rubric review, branch feature/rubric-fixes)
-- New data/road_trauma_rates.csv (AIHW Tables 6, 9, 20, from Annual_Trauma_Report_Tables_2024.xlsx). Rates in text and in the remoteness chart are read from it via {{tokens}} (utils.js fillTokens). Add this CSV to the KNIME workflow.
-- Ch1 title "ten years" and hero defines hospital cases. Ch2 text uses checked monthly figures. Ch3 share claim corrected (cyclists +5 pts, no other group more than +0.3) and highlight can be locked/cleared.
-- Ch4/Ch5 rates no longer typed by hand. Ch6 "Heavy transport" label fixed, from-2012 sensitivity check added, road-user table caveat added. Ch7 card 1 corrected.
-- D3 is served from js/vendor so the site works without the CDN.
-- Commits are split by chart between the two members (see git log).
-
-
-## Changes in v12 (prompt P14: expert review and rubric fixes)
-- Ch2: second chart now shows % change vs the same month of 2019 on a zero-centred axis (the old axis started at 2,000 and made a 32% drop look like 76%); annotations no longer overlap the lines; data table added.
-- Ch4: new rate chart (Road Trauma Australia 2024, Table 9, 2017 vs 2021) beside the BITRE case-count change, so the story is counts then risk then road users; lead and so-what now say counts are not risk (ages 65-74 and 75+ rose in counts but their rates fell); pyramid subtitle explains unequal age widths.
-- Ch3, Ch4, Ch6: notes say the 2011-2021 changes cross two counting-rule changes (Victoria 2012, NSW 2017). Ch3 stacked area annotated with the cyclist share (15.8% to 20.7%).
-- Ch5: duplicate ranking chart removed (the tile map already shows every value); larger tile map; remoteness rate labels on one line so they cannot overlap; Major Cities line no longer uses the slate colour (slate = non-Indigenous only); lead wording fixed.
-- Ch6: age groups in order (0-7 ... 65+); bars with fewer than 50 cases in 2011 are starred; speculation about Indigenous-status recording removed from the so-what.
-- GenAI declaration rewritten: Claude helped with JavaScript, D3 and design (config.js header, GENAI_DECLARATION.md, footer, every file header).
-
-## Changes in v10 (prompt P13: rubric and consistency fixes)
-- Wording checked against the CSVs by `tests/check_numbers.py` (all numbers quoted in the text pass). Chapter 2 is now "What happened in 2020 and 2021?" (no causal title); Nov/Dec 2020 and the size of the 2021 dip are stated correctly; Chapter 4 includes ages 75+ and the cyclist 65+ caveat; Chapter 3 notes that small groups (Bus) swing a lot.
-- Chapter 5: the remoteness message (Remote has the highest rate) is now the main chart (Table 20 rates 2017-2021, zero-based axis); the BITRE count change is a second chart, so the encoding no longer contradicts the message. Small multiples have tooltips and keyboard focus.
-- Chapter 6: no percentage is shown for road users with withheld half-years (Bus, Heavy transport, Pick-up / van); title and lead give both +90% (from 2011) and +58% (from 2012).
-- Colours: Chapter 2 heatmap uses greys (blue is only Car occupant); road deaths are dark ink dashed (slate means non-Indigenous only). Labels on data colours use the best of white / ink plus a halo (`utils.halo`).
-- Robustness: a decorative failure in the pixel road no longer replaces every chart with the error card; a CSV that fails to load only affects the charts that need it.
-- Tests (`tests/`): `node smoke.mjs 1200` and `node smoke.mjs 360` (jsdom render of all chapters), `node contrast.mjs`, `python3 tests/check_numbers.py` (run from the repo root). Run `npm i jsdom` inside `tests/` first. These are not real-browser tests.
-- KNIME: add `data/road_trauma_rates.csv` (Annual_Trauma_Report_Tables_2024.xlsx, sheets T6, T9, T20: Excel Reader -> Column Filter/Renamer -> CSV Writer) and export the workflow with data included.
-
-
-## Changes in v13 (two audiences)
-- On arrival a dialog asks "Who is reading?": **General public** (the original pixel story, unchanged) or **Government / policy maker**. The nav has a switch button to change at any time. `?view=gov` or `?view=public` skips the dialog.
-- New js/audience.js: chooser, focus handling (page behind is `inert`), and a canvas pixel-wipe between the themes (coarse blocks sweep in, theme changes while covered, fine blocks dissolve). Reduced-motion users get an instant switch.
-- Government view (`html[data-aud="gov"]`, end of css/style.css): same colours, no pixel font, no vehicles, road, lamp or END scene. New briefing header (headline, 5 key figures, key messages, "Read this first" box) and one "Policy relevance" note per chapter (config.js `POLICY`). Charts and data are identical in both views.
-- trail.js, transitions.js and endscene.js pause themselves in the government view.
-
-## Changes in v14 (Chapter 8 and dashboard)
-- Chapter 8 "What can we do?" in both views: Policymakers / General public tabs, cards tagged FROM OUR DATA (figures computed from the CSVs) or ESTABLISHED PRACTICE (not tested by this dataset). js/charts/ch8_actions.js. Chapter counters now read "/ 8"; Chapter 7 gets a new hook and the old closing summary moved to Chapter 8.
-- New "Explore the data" section after Chapter 8 (nav link "Explore"): filters for year, road user, sex, age group and Cases / Share %, 4 KPI cards, 4 linked charts (cases over time, who is hurt, ages, sex). Click a bar to filter. js/dashboard.js, reads data/national_year_roaduser_age_sex.csv.
+Claude (Anthropic) helped with the JavaScript, the D3 charts and the design; the team chose the topic and data, processed it in KNIME and checked everything. Full text and prompt summary: GENAI_DECLARATION.md and the top of js/config.js.

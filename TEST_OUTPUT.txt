@@ -1,0 +1,247 @@
+TEST OUTPUT for COS30045_final_website_v20 (exact output, re-run after the blue heatmap change)
+
+$ python3 tests/check_numbers.py
+PASS 2011 cases: computed 34033.0, text says 34033
+PASS 2021 cases: computed 39505.0, text says 39505
+PASS 2017 cases: computed 39339.0, text says 39339
+PASS rise 2011-2021 %: computed 16.1, text says 16
+PASS share of rise by 2017 %: computed 97.0, text says 97
+PASS deaths change %: computed -11.5, text says -12
+PASS Apr 2020: computed 2357.0, text says 2357
+PASS Apr 2019: computed 3488.0, text says 3488
+PASS Apr 2020 vs 2019 %: computed -32.4, text says -32
+PASS Jun-Oct 2020 max abs % vs 2019: computed 3.3, text says 3
+PASS Nov 2020 %: computed 5.4, text says 5
+PASS Dec 2020 %: computed 7.9, text says 8
+PASS Jul-Oct 2021 smallest fall %: computed -6.1, text says -6
+PASS Jul-Oct 2021 largest fall %: computed -10.9, text says -11
+PASS max monthly below axis top 4000: computed 139.0, text says 100
+PASS cyclist change %: computed 51.4, text says 51
+PASS pedestrian change %: computed -15.3, text says -15
+PASS bus change %: computed -21.0, text says -21
+PASS motorcyclist change %: computed 17.4, text says 17
+PASS cyclist share 2011: computed 15.8, text says 15.8
+PASS cyclist share 2021: computed 20.7, text says 20.7
+PASS pedestrian share 2011: computed 8.1, text says 8.1
+PASS pedestrian share 2021: computed 5.9, text says 5.9
+PASS max share gain of non-cyclist groups (pts): computed 0.3, text says 0.3
+PASS age 65-74 change %: computed 53.4, text says 53
+PASS age 75+ change %: computed 29.0, text says 29
+PASS age 40-64 change %: computed 22.2, text says 22
+PASS age 26-39 change %: computed 15.4, text says 15
+PASS 17-25 2011: computed 8094.0, text says 8094
+PASS 17-25 2021: computed 8010.0, text says 8010
+PASS men share min: computed 63.6, text says 64
+PASS men share max: computed 66.3, text says 66
+PASS cyclists 40-64 change %: computed 68.2, text says 68
+PASS cyclists 40-64 2011: computed 2017.0, text says 2017
+PASS cyclists 40-64 2021: computed 3393.0, text says 3393
+PASS cyclists 65+ 2011: computed 327.0, text says 327
+PASS cyclists 65+ 2021: computed 1034.0, text says 1034
+PASS NT 2021 rate: computed 286.1, text says 286
+PASS Qld 2021 rate: computed 200.3, text says 200
+PASS max rate below RATE_MAX 350: computed 13.3, text says 10
+PASS series-break rows: computed 15.0, text says 15
+PASS remoteness Major Cities change %: computed 20.5, text says 21
+PASS remoteness Regional change %: computed 9.0, text says 9
+PASS remoteness Remote change %: computed -3.6, text says -4
+PASS removed rates file is absent from data/ (1 = absent): computed 1.0, text says 1
+PASS pedestrians 65-74 change % (chapter 2: 'did not fall'): computed 3.4, text says 0
+PASS cars 26-39 change %: computed 18.7, text says 19
+PASS cars 75+ change %: computed 27.9, text says 28
+PASS cars 17-25 share of car cases 2021 %: computed 25.1, text says 25
+INFO cyclists: highest 2021 share of state cases is ACT at 45.4%
+INFO states 2021 rate per 100k: highest NT 286; lowest with consistent counting WA 130 (series breaks, not comparable: NSW, Vic)
+PASS overview brief: highest state rate 2021 (NT): computed 286.1, text says 286
+PASS context chart: April 2020 vs April 2019 %: computed -32.4, text says -32
+PASS Ch2 chart axis holds every value (min of monthly % vs 2019 above -40): computed 1.0, text says 1
+PASS First Nations 65+ 2011 base (text says 24, starred as under 50): computed 24.0, text says 24
+PASS bridge Cars: car cases change % 2011-2021: computed 11.1, text says 11
+PASS bridge Cars: car share 2011 %: computed 49.0, text says 49.0
+PASS bridge Cars: car share 2021 %: computed 46.9, text says 46.9
+PASS bridge Motorcyclists: share 2021 rounds to 22 %: computed 22.5, text says 22
+PASS bridge Smaller groups: vans and utes change %: computed 38.1, text says 38
+PASS bridge Smaller groups: heavy transport change %: computed -15.5, text says -15
+PASS bridge Smaller groups: buses change %: computed -21.0, text says -21
+PASS bridge Smaller groups: vans + heavy + buses share of all cases 2021 %: computed 2.5, text says 2.5
+PASS bridge Hook: deaths change 2011-2021 %: computed -11.5, text says -12
+PASS bridge Hook: deaths 2011: computed 1277.0, text says 1277
+PASS bridge Hook: deaths 2021: computed 1130.0, text says 1130
+PASS bridge Where / overview card: Remote change % (-4): computed -3.6, text says -4
+PASS hook label 2011: hospital cases: computed 34033.0, text says 34033
+PASS hook label 2011: road deaths: computed 1277.0, text says 1277
+PASS hook label 2021: hospital cases: computed 39505.0, text says 39505
+PASS hook label 2021: road deaths: computed 1130.0, text says 1130
+PASS hook ratio 2011 (cases per road death): computed 26.7, text says 26.7
+PASS hook ratio 2021 (cases per road death): computed 35.0, text says 35.0
+PASS hook ratio axis: 0-40 contains every year (max ratio below 40): computed 1.0, text says 1
+PASS hook unit chart: 2011 cases = full squares (500 each): computed 68.0, text says 68
+PASS hook unit chart: 2021 cases = full squares: computed 79.0, text says 79
+PASS hook unit chart (one scale, 1 square = 500): 2011 deaths = full squares: computed 2.0, text says 2
+PASS hook unit chart: 2021 deaths = full squares: computed 2.0, text says 2
+PASS hook unit chart: 2011 deaths, part of the 3rd square (fraction): computed 0.6, text says 0.55
+PASS hook unit chart: 2021 deaths, part of the 3rd square (fraction): computed 0.3, text says 0.26
+PASS hook unit chart: squares needed for the death block (columns): computed 3.0, text says 3
+PASS hook unit chart: rows needed for 2021 cases (10 columns): computed 8.0, text says 8
+PASS hook sentence: hospital cases change %: computed 16.1, text says 16
+PASS hook sentence: deaths change %: computed -11.5, text says -12
+PASS when: lowest month of 2011-2021 is Apr 2020 (year, month): computed 202004.0, text says 202004
+PASS when annotation: Apr 2020 cases: computed 2357.0, text says 2357
+PASS when annotation: Apr 2019 cases: computed 3488.0, text says 3488
+PASS when annotation: Apr 2020 vs Apr 2019 %: computed -32.4, text says -32
+PASS when annotation: Jul-Oct 2021, month 7: computed 3002.0, text says 3002
+PASS when annotation: Jul-Oct 2021, month 8: computed 2928.0, text says 2928
+PASS when annotation: Jul-Oct 2021, month 9: computed 3003.0, text says 3003
+PASS when annotation: Jul-Oct 2021, month 10: computed 3151.0, text says 3151
+PASS when annotation: every Jul-Oct 2021 month is below the same month of 2019 (1 = yes): computed 1.0, text says 1
+PASS when line: fixed axis -40 to +15 contains all % changes (min): computed -32.4, text says -32.4
+PASS when line: fixed axis contains all % changes (max): computed 8.0, text says 8.0
+PASS when line: axis lower bound -40 is below the minimum (1 = yes): computed 1.0, text says 1
+PASS when line: axis upper bound +15 is above the maximum (1 = yes): computed 1.0, text says 1
+PASS when heatmap: scale min = lowest month: computed 2357.0, text says 2357
+PASS when heatmap: scale max = Mar 2021: computed 3861.0, text says 3861
+PASS when bars: Pick-up / van 2019 cases: computed 260.0, text says 260
+PASS when bars: Pick-up / van 2020 cases: computed 300.0, text says 300
+PASS when bars: Pick-up / van change %: computed 15.4, text says 15
+PASS when bars: Pedal cyclist 2019 cases: computed 7302.0, text says 7302
+PASS when bars: Pedal cyclist 2020 cases: computed 8332.0, text says 8332
+PASS when bars: Pedal cyclist change %: computed 14.1, text says 14
+PASS when bars: Motorcyclist 2019 cases: computed 8924.0, text says 8924
+PASS when bars: Motorcyclist 2020 cases: computed 8684.0, text says 8684
+PASS when bars: Motorcyclist change %: computed -2.7, text says -3
+PASS when bars: Heavy transport 2019 cases: computed 524.0, text says 524
+PASS when bars: Heavy transport 2020 cases: computed 500.0, text says 500
+PASS when bars: Heavy transport change %: computed -4.6, text says -5
+PASS when bars: Other / unknown 2019 cases: computed 620.0, text says 620
+PASS when bars: Other / unknown 2020 cases: computed 582.0, text says 582
+PASS when bars: Other / unknown change %: computed -6.1, text says -6
+PASS when bars: Car occupant 2019 cases: computed 19268.0, text says 19268
+PASS when bars: Car occupant 2020 cases: computed 17292.0, text says 17292
+PASS when bars: Car occupant change %: computed -10.3, text says -10
+PASS when bars: Pedestrian 2019 cases: computed 2713.0, text says 2713
+PASS when bars: Pedestrian 2020 cases: computed 2103.0, text says 2103
+PASS when bars: Pedestrian change %: computed -22.5, text says -22
+PASS when bars: Bus occupant 2019 cases: computed 255.0, text says 255
+PASS when bars: Bus occupant 2020 cases: computed 173.0, text says 173
+PASS when bars: Bus occupant change %: computed -32.2, text says -32
+PASS when bars: all road users change % 2020 vs 2019 (title): computed -4.8, text says -5
+PASS finale: net rise in cases 2011 to 2021: computed 5472.0, text says 5472
+PASS finale: cyclist rise 2011 to 2021: computed 2772.0, text says 2772
+PASS finale: cyclists' share of the net rise % (about half: 45-55): computed 50.7, text says 51
+PASS finale: share is within the 'about half' band (1 = yes): computed 1.0, text says 1
+PASS finale: cyclist cases change % 2011-2021: computed 51.4, text says 51
+PASS finale: cyclist cases 2011: computed 5391.0, text says 5391
+PASS finale: cyclist cases 2021: computed 8163.0, text says 8163
+PASS finale: 65+ cases 2011: computed 3874.0, text says 3874
+PASS finale: 65+ cases 2021: computed 5476.0, text says 5476
+PASS finale: 65+ change %: computed 41.4, text says 41
+PASS finale: 65+ share of all cases in 2011 %: computed 11.4, text says 11.4
+PASS finale: 65+ net rise (cases): computed 1602.0, text says 1602
+PASS finale: 65+ share of the net rise %: computed 29.3, text says 29
+PASS finale: cyclists aged 65+ 2011: computed 327.0, text says 327
+PASS finale: cyclists aged 65+ 2021: computed 1034.0, text says 1034
+PASS finale: share of the 2011-2021 rise reached by 2017 %: computed 97.0, text says 97
+PASS finale: 2017 to 2021 change %: computed 0.4, text says 0.4
+PASS finale: national total 2017: computed 39339.0, text says 39339
+PASS where lollipop: NT 2021 rate per 100,000: computed 286.1, text says 286.1
+PASS where lollipop: Qld 2021 rate per 100,000: computed 200.3, text says 200.3
+PASS where lollipop: Vic 2021 rate per 100,000: computed 170.0, text says 170.0
+PASS where lollipop: ACT 2021 rate per 100,000: computed 163.5, text says 163.5
+PASS where lollipop: SA 2021 rate per 100,000: computed 146.0, text says 146.0
+PASS where lollipop: Tas 2021 rate per 100,000: computed 141.9, text says 141.9
+PASS where lollipop: WA 2021 rate per 100,000: computed 129.8, text says 129.8
+PASS where lollipop: NSW 2021 rate per 100,000: computed 111.2, text says 111.2
+PASS where lollipop: sorted order = NT, Qld, Vic, ACT, SA, Tas, WA, NSW (1 = yes): computed 1.0, text says 1
+PASS where lollipop: states with series_break = 1 in 2021 (Vic, NSW): computed 2.0, text says 2
+PASS where lollipop: Vic and NSW are the flagged states (1 = yes): computed 1.0, text says 1
+PASS where lollipop: no break in 2011 rows (diamond rule uses 'any break in 2011-2021'): computed 0.0, text says 0
+PASS where title: highest state is NT (1 = yes): computed 1.0, text says 1
+PASS where title: lowest CONSISTENT state is WA (1 = yes): computed 1.0, text says 1
+PASS where title: WA rate rounds to 130: computed 129.8, text says 130
+PASS where title: NT rate rounds to 286: computed 286.1, text says 286
+PASS where lollipop: NSW is lower than WA but flagged, so never called lowest (1 = yes): computed 1.0, text says 1
+PASS where lollipop: 6 states get a 2011 diamond: computed 6.0, text says 6
+PASS where remoteness: Major Cities 2011 cases: computed 21870.0, text says 21870
+PASS where remoteness: Major Cities 2021 cases: computed 26355.0, text says 26355
+PASS where remoteness: Major Cities change % 2011-2021 (title): computed 20.5, text says 21
+PASS where remoteness: Regional 2011 cases: computed 10461.0, text says 10461
+PASS where remoteness: Regional 2021 cases: computed 11407.0, text says 11407
+PASS where remoteness: Regional change % 2011-2021 (title): computed 9.0, text says 9
+PASS where remoteness: Remote 2011 cases: computed 1156.0, text says 1156
+PASS where remoteness: Remote 2021 cases: computed 1114.0, text says 1114
+PASS where remoteness: Remote change % 2011-2021 (title): computed -3.6, text says -4
+PASS where remoteness: Major Cities index 2021 (end label): computed 120.5, text says 121
+PASS where remoteness: Regional index 2021 (end label): computed 109.0, text says 109
+PASS where remoteness: Remote index 2021 (end label): computed 96.4, text says 96
+PASS where remoteness: Missing index 2021 (end label): computed 115.2, text says 115
+PASS where remoteness: Missing 2011 = national total minus the three classes: computed 546.0, text says 546
+PASS where remoteness: Missing 2011 cases (CSV): computed 546.0, text says 546
+PASS where remoteness: Missing 2021 cases: computed 629.0, text says 629
+PASS where remoteness: Missing 2021 = national total minus the three classes: computed 629.0, text says 629
+PASS where remoteness: Missing strip axis 0-1,200 contains the maximum (1 = yes): computed 1.0, text says 1
+PASS where remoteness: Missing peak (2019): computed 1167.0, text says 1167
+PASS where remoteness: main axis 90-130 contains the three index lines (min): computed 91.2, text says 91.2
+PASS where remoteness: main axis contains the three index lines (max): computed 121.4, text says 121.4
+PASS where remoteness: 'about 1,100' Remote cases (small base): computed 1135.0, text says 1100
+PASS small vans: share of all cases 2021 % (text: 0.9): computed 0.9, text says 0.9
+PASS small vans: threshold in the text 'under N%' (computed, N = 1): computed 1.0, text says 1
+PASS small vans: share is NOT under 0.5 (so the text must not say that) (1 = true): computed 1.0, text says 1
+PASS small buses: share of all cases 2021 % (0.43): computed 0.4, text says 0.43
+PASS small buses: threshold in the text 'under N%' (computed, N = 0.5): computed 0.5, text says 0.5
+PASS small heavy: share of all cases 2021 % (1.2): computed 1.2, text says 1.2
+PASS small heavy: threshold would be 2 (not typed in the text): computed 2.0, text says 2
+PASS small vans: share was under 1% in EVERY year 2011-2021 (1 = yes): computed 1.0, text says 1
+PASS small buses: share was NOT under 0.5% in every year (so the sentence is about 2021 only) (1 = yes): computed 1.0, text says 1
+PASS small chart: Pick-up / van cases 2011: computed 247.0, text says 247
+PASS small chart: Pick-up / van cases 2021: computed 341.0, text says 341
+PASS small chart: Pick-up / van change % (title): computed 38.1, text says 38
+PASS small chart: Pick-up / van index 2021 (end label): computed 138.1, text says 138
+PASS small chart: Heavy transport cases 2011: computed 562.0, text says 562
+PASS small chart: Heavy transport cases 2021: computed 475.0, text says 475
+PASS small chart: Heavy transport change % (title): computed -15.5, text says -15
+PASS small chart: Heavy transport index 2021 (end label): computed 84.5, text says 85
+PASS small chart: Bus occupant cases 2011: computed 214.0, text says 214
+PASS small chart: Bus occupant cases 2021: computed 169.0, text says 169
+PASS small chart: Bus occupant change % (title): computed -21.0, text says -21
+PASS small chart: Bus occupant index 2021 (end label): computed 79.0, text says 79
+PASS small chart: y axis 70-140 (rounded to 10s) contains every index value (min): computed 79.0, text says 78.5
+PASS small chart: y axis contains every index value (max): computed 138.1, text says 138
+PASS small chart: combined share of the three groups 2021 % (bridge text): computed 2.5, text says 2.5
+
+ALL PASS
+[exit code 0]
+
+$ node tests/layout.mjs
+ok   1920x1080 (row): cards 433x712 433x712 433x712 433x712
+ok   1680x1050 (grid): cards 738x351 866x323 898x351 706x323
+ok   1536x864 (row): cards 337x496 337x496 337x496 337x496
+ok   1440x900 (grid): cards 627x276 737x253 764x276 600x253
+ok   1366x768 (row): cards 295x404 295x404 295x404 295x404
+ok   1366x650 (row): cards 295x298 295x298 295x298 295x298
+ok   1280x720 (row): cards 273x361 273x361 273x361 273x361
+ok   1280x600 (row): cards 273x253 273x253 273x253 273x253
+ok   1180x820 (grid): cards 508x236 596x216 618x236 486x216
+ok   1024x768 (grid): cards 436x210 512x192 531x210 417x192
+ok   820x1180 (grid): cards 342x416 402x388 417x416 327x388
+ok   810x1080 (grid): cards 338x366 396x338 411x366 323x338
+ok   768x1024 (grid): cards 318x338 374x311 388x338 304x311
+ok   760x900 (grid): cards 315x276 369x253 383x276 301x253
+OK: no overlaps, cards inside the map, gutters wide enough, fit-to-window layouts for common laptops and iPads
+[exit code 0]
+
+$ cd tests && node smoke.mjs
+width 1200: 8 svgs
+OK: no problems found
+[exit code 0]
+
+$ cd tests && node smoke.mjs 390
+width 390: 8 svgs
+OK: no problems found
+[exit code 0]
+
+$ node tests/contrast.mjs
+INFO halo exemption on road-user colours (best of white / ink, without halo): blue 5.2, orange 7.4, hi 4.3, green 4.9, sky 7.2, purple 5.4, yellow 12.6, grey 5.8
+INFO heatmap value text, worst of 101 ramp steps: 4.63:1
+INFO road-user colours as lines on white (3:1 wanted): blue 5.2, orange 2.3 (LOW), hi 3.9, green 3.4, sky 2.3 (LOW), purple 3.1
+OK: best text colour reaches 4.5:1 on every data colour, or a halo is applied (utils.halo)
+[exit code 0]

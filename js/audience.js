@@ -166,7 +166,9 @@ function playWipe(aud, origin, done) {
 
 // ---------- choose / switch ----------
 function moveFocusToTop(aud) {
-  const target = document.getElementById("briefTitle") && aud === "gov" ? document.getElementById("briefTitle") : document.querySelector(".hero h1");
+  // v19: focus the first visible heading of the page that is open (overview, chapter or explore)
+  const heads = [...document.querySelectorAll("#view h1, #view h2")].filter((h) => h.offsetParent !== null);
+  const target = (aud === "gov" && document.getElementById("briefTitle")?.offsetParent && document.getElementById("briefTitle")) || heads[0];
   if (target) {
     target.setAttribute("tabindex", "-1");
     target.focus({ preventScroll: true });

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Beyond the Fatality Numbers: Who Is Being Hurt on Australia's Roads? (2011–2021)</title>
-<meta name="description" content="A scroll-driven data story on hospitalised road-crash injuries in Australia, 2011–2021 (BITRE data).">
+<meta name="description" content="A multi-page pixel data story on hospitalised road-crash injuries in Australia, 2011–2021 (BITRE data).">
 <link rel="preload" href="assets/fonts/press-start-2p-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <script>
 /* Audience flag, set before first paint. ?view=gov or ?view=public skips the chooser (useful for demos and links). */
@@ -12,6 +12,8 @@
   d.classList.add("js"); d.dataset.aud = m && m[1] === "gov" ? "gov" : "public"; if (!m) d.classList.add("gate-on"); })();
 </script>
 <link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/narrative.css">
+<link rel="stylesheet" href="css/chapter.css">
 <!-- GenAI: Claude (Anthropic) helped with the JavaScript, D3 charts and design of this site; the team chose the topic and data, processed it in KNIME and reviewed everything. See js/config.js and GENAI_DECLARATION.md. -->
 </head>
 <body>
@@ -25,13 +27,13 @@
       <button type="button" class="gate-opt" data-aud="public">
         <img class="px" src="assets/img/car.png" alt="">
         <b>General public</b>
-        <span>An illustrated story you scroll through, with a pixel road and vehicles between chapters.</span>
+        <span>An illustrated story: one screen per road user (cyclists, pedestrians, riders, drivers), each with a key finding and a solution.</span>
         <i class="gate-go" aria-hidden="true">Start the story</i>
       </button>
       <button type="button" class="gate-opt" data-aud="gov">
         <svg viewBox="0 0 16 16" width="64" height="64" shape-rendering="crispEdges" aria-hidden="true" focusable="false"><rect x="1" y="14" width="14" height="1" fill="#1b1b3a"/><rect x="2" y="13" width="12" height="1" fill="#1b1b3a"/><rect x="2" y="6" width="2" height="7" fill="#1b1b3a"/><rect x="5" y="6" width="2" height="7" fill="#1b1b3a"/><rect x="9" y="6" width="2" height="7" fill="#1b1b3a"/><rect x="12" y="6" width="2" height="7" fill="#1b1b3a"/><rect x="2" y="5" width="12" height="1" fill="#1b1b3a"/><rect x="3" y="4" width="10" height="1" fill="#1b1b3a"/><rect x="4" y="3" width="8" height="1" fill="#1b1b3a"/><rect x="5" y="2" width="6" height="1" fill="#1b1b3a"/><rect x="7" y="0" width="2" height="2" fill="#d55e00"/><rect x="7" y="8" width="2" height="2" fill="#f0e442"/></svg>
         <b>Government / policy maker</b>
-        <span>A plain briefing: key numbers first, one policy note per chapter, no decoration.</span>
+        <span>A plain briefing: key numbers first, then one screen per road user with a finding and a solution, no decoration.</span>
         <i class="gate-go" aria-hidden="true">Open the briefing</i>
       </button>
     </div>
@@ -39,20 +41,33 @@
 </div>
 <canvas id="fx" aria-hidden="true"></canvas>
 <div id="fxLabel" aria-hidden="true"><b></b><span></span></div>
-<a class="skipmain" href="#story">Skip to content</a>
-<nav id="nav" aria-label="Chapters"></nav>
+<a class="skipmain" href="#main" data-skip-route="1">Skip to content</a>
+<nav id="nav" aria-label="Chapters"><div class="nav-links" id="navLinks"></div></nav>
+<!-- Progress trail (v20): hook - when - where - who - action; built by js/arc.js, aria-current="step" on the current step, on every page -->
+<nav id="trail" aria-label="Story progress"></nav>
+<!-- Chapter intro: the chapter's pixel vehicle drives across, then the story map appears (js/transitions.js) -->
+<div id="intro" hidden role="status" aria-label="Chapter intro">
+  <div class="in-cap"><b></b><span></span></div>
+  <img class="deco px" style="left:12%" src="assets/img/traffic_cone.png" alt=""><img class="deco px" style="left:64%" src="assets/img/traffic_cone.png" alt="">
+  <img class="in-veh px" alt="">
+  <div class="in-road"></div>
+  <button type="button" class="btn in-skip">Skip intro</button>
+</div>
+<main id="main"><div id="view" tabindex="-1">
+<noscript><p class="card">This data story needs JavaScript. Please enable it to see the charts.</p></noscript>
+<!-- ===== OVERVIEW ===== -->
+<div id="viewHome" class="view">
 <header class="hero pub-only" id="top">
   <div class="hero-text">
     <p class="kicker">COS30045 Data Visualisation Project</p>
     <h1>Beyond the Fatality Numbers: Who Is Being Hurt on Australia's Roads?</h1>
     <p class="lead">Road deaths get most of the headlines. This story looks at the far larger group who survive but end up in hospital: who they are and where, 2011–2021.</p>
     <p class="bignum" aria-label="34,033 cases in 2011 rising to 39,505 in 2021, up 16 percent"><span>34,033</span> → <span>39,505</span> <b>+16%</b></p>
-    <a class="btn big" href="#ch1">Start the journey</a>
+    <a class="btn big" href="#act1" data-skip-route="1">Start the journey</a>
     <p class="small">Counts are hospital cases (injury episodes) that did not end in death within 30 days of admission. They are not people, and not rates unless stated.</p>
   </div>
   <img class="px hero-img" src="assets/img/traffic_light.png" alt="Pixel-art traffic light, our guide through the story">
 </header>
-<!-- Government view only (hidden in the public view by css/style.css) -->
 <section class="gov-only brief" id="brief" aria-labelledby="briefTitle">
   <p class="eyebrow">Policy briefing · Hospitalised road-crash injuries, Australia, 2011–2021</p>
   <h1 id="briefTitle">Road deaths are falling. Hospital cases are not.</h1>
@@ -61,7 +76,7 @@
     <li><span class="kpi-n">39,505</span><span class="kpi-l">hospital cases in 2021</span><span class="kpi-c">+16% since 2011</span></li>
     <li><span class="kpi-n">−12%</span><span class="kpi-l">road deaths, 2011 to 2021</span><span class="kpi-c">1,277 to 1,130</span></li>
     <li><span class="kpi-n">+51%</span><span class="kpi-l">cyclist cases</span><span class="kpi-c">5,391 to 8,163; pedestrians −15%</span></li>
-    <li><span class="kpi-n tok">{{remote_2021}}</span><span class="kpi-l">cases per 100,000, Remote areas, 2021</span><span class="kpi-c tok">Major Cities: {{major_2021}}</span></li>
+    <li><span class="kpi-n" data-fill="rate_hi"></span><span class="kpi-l">cases per 100,000 in <span data-fill="rate_hi_state"></span>, 2021 (highest state)</span><span class="kpi-c">Lowest with consistent counting: <span data-fill="rate_lo_state"></span>, <span data-fill="rate_lo"></span>. <span data-fill="break_states"></span> have series breaks. Crude rates.</span></li>
     <li><span class="kpi-n">+90%</span><span class="kpi-l">First Nations cases</span><span class="kpi-c">1,167 to 2,220; counts only</span></li>
   </ul>
   <div class="brief-cols">
@@ -70,9 +85,9 @@
       <ol>
         <li><b>Hospital cases carry the volume.</b> About 39,000 cases a year, against 1,100 to 1,300 deaths.</li>
         <li><b>The mix is shifting.</b> Fastest rises in counts: cyclists (+51%) and ages 65–74 (+53%). Pedestrians fell 15%.</li>
-        <li class="tok"><b>Risk is uneven by place.</b> Remote areas have the highest rate ({{remote_2021}} against {{major_2021}} per 100,000 in Major Cities) although their counts fell.</li>
+        <li><b>Place matters, but counts are not risk.</b> Cases by home area, 2011 to 2021: Major Cities <span data-fill="major_chg"></span>, Regional <span data-fill="reg_chg"></span>, Remote <span data-fill="remote_chg"></span>. Among states, <span data-fill="rate_hi_state"></span> has the highest crude rate (<span data-fill="rate_hi"></span> per 100,000).</li>
       </ol>
-      <a class="btn" href="#ch1">Read the evidence</a>
+      <a class="btn" href="#/c/when">Read the evidence</a>
     </div>
     <aside class="brief-warn" aria-labelledby="warnTitle">
       <h2 id="warnTitle">Read this first</h2>
@@ -85,15 +100,43 @@
     </aside>
   </div>
 </section>
-<main id="story"><noscript><p class="card">This data story needs JavaScript. Please enable it to see the charts.</p></noscript></main>
-<footer>
-  <details class="card"><summary>About the data</summary>
-    <p>Source: Bureau of Infrastructure and Transport Research Economics (BITRE), <a href="https://www.bitre.gov.au/publications/ongoing/hospitalised-injury">Hospitalised injury data</a>, derived from the AIHW National Hospital Morbidity Database, 2011–2021. “Road-crash injuries” are hospital separations whose cause is a road vehicle traffic accident. Data are aggregated (no individuals), cleaned in KNIME, and subject to revision.</p>
-    <p>Population (Chapter 5 only): Australian Bureau of Statistics (ABS), <a href="https://www.abs.gov.au/statistics/people/population/national-state-and-territory-population/latest-release">National, state and territory population</a> (cat. no. 3101.0), Table 4 “Estimated Resident Population, States and Territories”. We used the persons estimate at 30 June of each year (2011–2021) for each state and territory, joined to BITRE counts in KNIME to calculate crude cases per 100,000 people. Rates are not age-standardised, and ABS estimates are revised over time. First Nations data are presented as counts only, with respect and without inferring risk.</p>
-    <p id="deathsSrc" hidden>Road deaths (Chapter 1): Road Safety Data Hub, <a href="https://datahub.roadsafety.gov.au/reporting/annual-trauma">Road Trauma Australia 2024</a> (September 2025), Table 4 “Historical deaths and fatality rate per 100,000 population”, from the Australian Road Deaths Database. Rates in Chapter 4 (text) and Chapter 5 (remoteness chart): the same report, Table 9 (by age group) and Table 20 (by remoteness area), 2017–2021 only, with injury data supplied by the Australian Institute of Health and Welfare (AIHW) and population from the ABS. The report’s hospital totals are revised and differ slightly from the BITRE Sept 2023 release used for the charts (for example 2021: {{aihw_2021}} in Table 6 vs {{bitre_2021}} here). Differences in definition and timing mean the two sources are never combined in one count.</p>
-  </details>
-  <p>Team: Pa · Students: Pham Huy Phuc (105715493), Pham Anh (105977992) · <a href="https://github.com/anhpham20606/COS30045_PA-team">GitHub repository</a></p>
-</footer>
+<!-- THE HOOK: deaths vs hospital cases (dialogue + unit chart + ratio line); its chip comes from HOOK_ACT in js/config.js -->
+<section class="act" id="act1" aria-labelledby="a1h">
+  <span class="badge" id="hookBadge">THE HOOK</span><h2 id="a1h">Deaths are the tip. Hospital beds are the rest.</h2>
+  <div class="talk"><p class="bub q">How many people does a road crash hurt each year in Australia?</p>
+    <p class="bub a">Headlines count deaths: about <b data-fill="deaths21"></b> in 2021.</p>
+    <p class="bub q">That sounds like all of it.</p>
+    <p class="bub a">Not even close. The same year, hospitals recorded <b class="hl" data-fill="cases21"></b> cases.</p></div>
+  <div class="card hook-card"><div id="introChart" class="nchart"></div>
+    <p class="sub" id="hookNote"></p></div>
+  <p class="lead">Deaths <b data-fill="deaths_chg"></b> (<span data-fill="deaths11"></span> to <span data-fill="deaths21"></span>) while hospital cases <b data-fill="cases_chg"></b> (<span data-fill="cases11"></span> to <span data-fill="cases21"></span>). The chapters that follow show when it happens, where, and who is in that queue.</p>
+  <div id="hookBridge"></div>
+</section>
+<!-- Chapter selector: grouped under the four act labels (built by js/home.js from CHAPTERS in js/config.js) -->
+<section class="act" id="chapters" aria-labelledby="chH">
+  <span class="badge">CHOOSE YOUR ROAD</span><h2 id="chH">Four acts: when, where, who, what to do.</h2>
+  <p class="lead">Read them in order, or jump in. Each road-user page is one story map: four linked charts on one road, then an Action Plan for that road user only.</p>
+  <div id="chapterGrid"></div>
+</section>
+<!-- FINALE: our view, then solutions for the public and for government -->
+<section class="act" id="finale" aria-labelledby="fh">
+  <span class="badge" id="finBadge">ACT 4 · ACTION</span><h2 id="fh">Who is behind the rise in hospital cases?</h2>
+  <div class="card"><div id="finalChart" class="nchart"></div>
+    <p class="sub" id="finNote">Cases indexed to 2011 = 100. Counts, not risk: the data has no travel or population-by-age base.</p></div>
+  <p class="lead" id="viewTxt"></p>
+  <div class="talk"><p class="bub q">So what do we do about it?</p><p class="bub a">Two answers: one for each of us, one for the people who write the rules.</p></div>
+  <div class="sol-grid">
+    <article class="card"><h3>For the general public</h3><ul>
+      <li><b>Cyclists, any age:</b> wear a helmet, use lights, choose protected paths and low-speed streets.</li>
+      <li><b>Drivers:</b> slow down and leave a full lane's width when passing riders; check for riders before opening a door.</li>
+      <li><b>Families of older people:</b> talk about driving, walking and riding routines; older bodies are injured more easily and recover more slowly.</li></ul></article>
+    <article class="card"><h3>For policy makers</h3><ul>
+      <li><b>Separate and slow:</b> protected bike lanes and lower speed limits where bikes mix with cars (Safe System).</li>
+      <li><b>Target by age:</b> design crossings, signals and licence reviews for 65+, whose cases are rising (from a small base, see above).</li>
+      <li><b>Measure risk, not only counts:</b> collect trips and distance by mode and age, and count e-bikes separately.</li>
+      <li><b>Report injuries beside deaths,</b> with the same counting rules in every state, against the 30% serious-injury cut in the National Road Safety Strategy 2021-30.</li></ul></article>
+  </div>
+</section>
 <section class="end pub-only" id="end" aria-label="The end of the story">
   <div class="end-stage">
     <div class="end-row" id="endRow">
@@ -105,9 +148,23 @@
     </div>
     <div class="end-road"><img class="px" src="assets/img/traffic_cone.png" alt="" style="left:8%"><img class="px" src="assets/img/roadwork_barrier.png" alt="" style="left:44%;height:70px"><img class="px" src="assets/img/traffic_cone.png" alt="" style="right:8%"></div>
   </div>
-  <p class="endlink"><a class="btn" href="#top">Back to top</a></p>
+  <p class="endlink"><a class="btn" href="#/c/when">Retrace the story from When</a> <a class="btn" href="#/explore">Explore the data</a></p>
 </section>
-<div id="lamp" class="pub-only" data-s="r" aria-hidden="true"><img class="px" src="assets/img/traffic_light.png" alt=""><i class="r"></i><i class="y"></i><i class="g"></i></div>
+</div>
+<!-- ===== CHAPTER (built by js/chapter.js) ===== -->
+<div id="viewChapter" class="view" hidden></div>
+<!-- ===== EXPLORE ===== -->
+<div id="viewExplore" class="view" hidden>
+  <section class="chapter explore" aria-labelledby="hExplore">
+    <a class="btn back" href="#/">◀ All chapters</a><br>
+    <span class="badge">EXPLORE</span><h2 id="hExplore" tabindex="-1">Explore the data</h2>
+    <p class="lead">Filter national hospital cases by year, road user, sex and age. Counts are hospital cases, not people, and not risk.</p>
+    <div class="dash-root"></div></section>
+</div>
+</div></main>
+<footer id="siteFooter" class="site-foot"></footer>
+<!-- LINKED VIEW bar: fixed to the bottom of the screen on chapter pages (js/linkedbar.js) -->
+<div id="bar" class="linkbar" role="region" hidden></div>
 <div id="tip" role="status" aria-live="off"></div>
 <div id="live" class="sr-only" aria-live="polite"></div>
 <!-- D3 v7.9.0 served locally (js/vendor) so the site works even if the CDN is blocked -->
