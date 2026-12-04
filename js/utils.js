@@ -33,7 +33,7 @@ document.addEventListener("keydown", (e) => {
 
 // Tooltip on hover, keyboard focus and tap.
 // A11Y: roving tabindex. Only ONE mark per chart is a Tab stop; arrow keys move between marks.
-// (Before, every mark was a Tab stop, e.g. 132 stops in the heatmap.)
+// (Before, every mark was a Tab stop.)
 export function tipOn(selection, htmlFor) {
   const nodes = selection.nodes();
   selection
@@ -107,7 +107,7 @@ export function addTable(fig, head, rows) {
 
 // SVG scaffold sized to its container (charts are redrawn on resize)
 export function svgIn(box, height, margin, label) {
-  const W = Math.max(300, box.clientWidth || 300);
+  const W = Math.max(200, box.clientWidth || 300); // never wider than the card (a wider svg would be cut off)
   d3.select(box).selectAll("*").remove();
   const svg = d3
     .select(box)
@@ -146,7 +146,7 @@ export function segmented(ctl, options, current, onChange, label = "Display") {
     });
 }
 
-// Year slider with Play/Pause (used by Chapter 4 pyramid and Chapter 5 map)
+// Year slider with Play/Pause (used by every road-user chapter)
 export function slider(ctl, { min, max, value, label, cb }) {
   const wrap = ctl.append("label").text(label + " ");
   const out = wrap.append("output").text(value);
@@ -180,7 +180,16 @@ export function slider(ctl, { min, max, value, label, cb }) {
     cb(v);
     announce("Year " + v);
   }
-  return { set };
+  return {
+    set,
+    stop,
+    // move the slider without calling cb (used when another control changed the year)
+    sync(v) {
+      input.node().value = v;
+      out.text(v);
+      input.attr("aria-valuetext", "Year " + v);
+    },
+  };
 }
 // A11Y: pick white or ink text, whichever has the higher WCAG contrast against the fill (replaces a fixed lightness threshold)
 const luminance = (css) => {
@@ -210,26 +219,10 @@ export function highlight(root, key) {
   root.querySelectorAll("[data-g]").forEach((n) => n.classList.toggle("dim", key != null && n.dataset.g !== key));
 }
 
-// Look up one value from data/road_trauma_rates.csv (AIHW tables 6, 9, 20). Returns null if missing.
-export const traumaValue = (D, table, year, group) =>
-  (D.trauma || []).find((d) => d.source_table === table && d.year === year && d.group === group)?.value ?? null;
-
-// Replace {{token}} placeholders in chapter text with values read from the CSV (so no rate is typed by hand).
-export function fillTokens(D) {
-  const f = (v, dp = 0) => (v == null ? "n/a" : v.toFixed(dp));
-  const tokens = {
-    age65_2017: f(traumaValue(D, "T9", 2017, "65-74 years"), 1),
-    age65_2021: f(traumaValue(D, "T9", 2021, "65-74 years"), 1),
-    age75_2017: f(traumaValue(D, "T9", 2017, "≥ 75 years"), 1),
-    age75_2021: f(traumaValue(D, "T9", 2021, "≥ 75 years"), 1),
-    age1725_2021: f(traumaValue(D, "T9", 2021, "17-25 years"), 1),
-    remote_2021: f(traumaValue(D, "T20", 2021, "Remote")),
-    regional_2021: f(traumaValue(D, "T20", 2021, "Regional")),
-    major_2021: f(traumaValue(D, "T20", 2021, "Major Cities")),
-    aihw_2021: fmt(traumaValue(D, "T6", 2021, "Australia") ?? 0),
-    bitre_2021: fmt(D.summary.find((d) => d.year === 2021)?.hospitalisations ?? 0),
-  };
-  document.querySelectorAll("#story p, #story td, #deathsSrc, .tok").forEach((el) => {
-    if (el.innerHTML.includes("{{")) el.innerHTML = el.innerHTML.replace(/\{\{(\w+)\}\}/g, (m, k) => tokens[k] ?? m);
+// Fill <span data-fill="key"> placeholders with values computed from the CSV files (nothing is typed by hand).
+// values = { key: "text" }. A missing key leaves "n/a" (never a made-up number).
+export function fillSpans(root, values) {
+  root.querySelectorAll("[data-fill]").forEach((el) => {
+    el.textContent = values[el.dataset.fill] ?? "n/a";
   });
 }
