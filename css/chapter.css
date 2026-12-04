@@ -1,0 +1,287 @@
+/* chapter.css | v19 multi-page layout: overview chapter selector, chapter intro overlay, STORY MAP (cards on a pixel road), fixed LINKED VIEW bar,
+   highlight, Action Plan and footer. Same pixel look as style.css (Press Start 2P headings, thick ink borders, hard shadows, Okabe-Ito colours).
+   v20 part 2D (heading overflow): the last block of this file makes every pixel-font heading, badge and label wrap instead of clipping (320 to 1440 px).
+   v20 (story arc): progress trail, act badges, act groups on the overview, bridge, merged-page tabs and the context page shell are at the end of this file.
+   Violet (#5e35b1) is the one "selected / look here" colour. GenAI: Claude (Anthropic) helped with this CSS; the team reviewed it. See js/config.js. */
+:root { --navh: 56px; --barh: 56px; --trailh: 0px; --acc: #5e35b1; } /* --trailh: height of the progress trail (js/arc.js) */
+.view[hidden], #intro[hidden], #bar[hidden] { display: none !important; }
+body[data-page="chapter"] { padding-bottom: var(--barh); } /* the fixed bar never hides the Action Plan or the footer */
+#nav { align-items: center; }
+.nav-links { display: flex; gap: 8px; align-items: center; justify-content: flex-start; flex: 1; min-width: 0; overflow-x: auto; padding: 2px; }
+#nav a[aria-current="page"] { background: var(--yellow); }
+#view:focus { outline: none; }
+@media (prefers-reduced-motion: no-preference) {
+  #view.route-in { animation: pageIn 0.35s steps(6) both; }
+  @keyframes pageIn { from { opacity: 0; transform: translateY(14px); } }
+}
+
+/* ---------- overview: chapter selector and context charts ---------- */
+.lvl-grid { list-style: none; padding: 0; margin: 24px 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 22px; }
+.lvl { position: relative; height: 100%; display: flex; flex-direction: column; gap: 6px; padding: 14px; background: #fff; color: var(--ink); text-decoration: none; border: 4px solid var(--ink); border-top: 14px solid var(--c, var(--ink)); box-shadow: 6px 6px 0 var(--ink); transition: transform 0.12s steps(2), box-shadow 0.12s steps(2); }
+.lvl:hover, .lvl:focus-visible { transform: translate(-3px, -3px); box-shadow: 9px 9px 0 var(--hi); }
+.lvl:active { transform: translate(3px, 3px); box-shadow: none; }
+.lvl img { height: 64px; width: auto; max-width: 100%; align-self: flex-start; }
+.lvl-n { position: absolute; top: 6px; right: 8px; background: var(--ink); color: #fff; font: 12px var(--px); padding: 6px 8px; }
+.lvl b:first-of-type { font: 13px/1.6 var(--px); }
+.lvl-s { font-size: 16px; line-height: 1.35; }
+.lvl-go { margin-top: auto; align-self: flex-start; font-style: normal; font-weight: 700; background: var(--yellow); border: 3px solid var(--ink); padding: 6px 10px; }
+.ctx-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 22px; }
+.ctx-grid .card { margin: 0; }
+.ctx-grid .box { min-height: 270px; position: relative; }
+.chapter.explore { max-width: 1100px; margin: 0 auto; padding: 40px 20px; }
+
+/* ---------- chapter intro overlay (vehicle drives across, js/transitions.js) ---------- */
+#intro { position: fixed; inset: 0; z-index: 800; overflow: hidden; background: linear-gradient(#cdebff 0, #fff8e7 62%, #fff8e7 72%); transition: opacity 0.2s; }
+#intro.out { opacity: 0; }
+body.intro-on { overflow: hidden; }
+.in-road { position: absolute; left: 0; right: 0; bottom: 0; height: max(22vh, 110px); background: var(--road); border-top: 12px solid #8a8aa0; }
+.in-road::after { content: ""; position: absolute; left: 0; right: 0; top: 46px; height: 8px; background: repeating-linear-gradient(90deg, var(--yellow) 0 40px, transparent 40px 80px); }
+.in-veh { position: absolute; left: 0; bottom: calc(max(22vh, 110px) - 40px); width: auto; z-index: 2; will-change: transform; }
+#intro .deco { position: absolute; bottom: calc(max(22vh, 110px) - 18px); height: 64px; z-index: 1; }
+.in-cap { position: absolute; top: 14vh; left: 0; right: 0; z-index: 3; text-align: center; padding: 0 16px; color: var(--ink); }
+.in-cap b { display: block; font: clamp(14px, 2.4vw, 26px) / 1.6 var(--px); }
+.in-cap span { display: block; margin-top: 10px; font-size: clamp(15px, 1.8vw, 20px); }
+.in-skip { position: absolute; right: 12px; top: 12px; z-index: 4; }
+
+/* ---------- chapter page: the stage (header + story map in ONE viewport) ---------- */
+.chapter-page .stage { max-width: 1560px; margin: 0 auto; padding: 8px 12px 0; display: flex; flex-direction: column; gap: 6px; scroll-margin-top: calc(var(--navh) + var(--trailh)); }
+.chapter-page .stage.fit { height: calc(100svh - var(--navh) - var(--trailh) - var(--barh)); min-height: 420px; }
+.s-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; min-height: 40px; flex: none; }
+.s-head h2 { margin: 0; font-size: clamp(12px, 1.3vw, 18px); line-height: 1.5; }
+.s-head .badge { font-size: 11px; padding: 6px 8px; white-space: nowrap; }
+.s-head .back { min-height: 36px; padding: 2px 10px; font-size: 14px; }
+.s-ico { height: 36px; }
+.s-sw { width: 26px; height: 26px; border: 3px solid var(--ink); flex: none; }
+.kpis { display: flex; gap: 8px; margin: 0 0 0 auto; padding: 0; list-style: none; flex-wrap: wrap; }
+.s-head .kpis li { background: #fff; border: 3px solid var(--ink); padding: 2px 10px; font-size: 14px; line-height: 1.25; white-space: nowrap; }
+.s-head .kpis b { font-size: 16px; }
+.s-head .kpis li.sel { border-color: var(--acc); background: #ede7f6; }
+.headline { flex: none; margin: 0; font-size: 15px; line-height: 1.35; max-height: 2.75em; overflow: hidden; }
+@media (max-height: 760px), (max-width: 1000px) { .headline { display: none; } .s-head .kpis { display: none; } }
+
+/* highlight banner (why this data point leads to the recommendation) */
+.hl-banner { flex: none; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; padding: 6px 10px; background: #ede7f6; color: var(--ink); border: 3px solid var(--acc); box-shadow: 3px 3px 0 var(--ink); font-size: 14.5px; line-height: 1.35; }
+.hl-banner[hidden] { display: none; }
+.hl-banner p { margin: 0; flex: 1 1 360px; }
+.hl-tag { background: var(--acc); color: #fff; padding: 2px 8px; font: 11px var(--px); }
+.hl-what { font-weight: 700; }
+.hl-clear { margin-left: auto; background: var(--yellow); min-height: 36px; padding: 2px 12px; }
+.cite { color: var(--mute); font-size: 0.92em; }
+
+/* ---------- story map ---------- */
+.map { position: relative; flex: 1; min-height: 0; isolation: isolate; }
+.stage:not(.fit) .map { flex: none; padding: 32px 4px; }
+.map[data-mode="grid"] .node, .map[data-mode="row"] .node { position: absolute; }
+.map .node { background: #fff; margin: 0; padding: 6px 8px 4px; border-width: 3px; box-shadow: 3px 3px 0 var(--ink); display: flex; flex-direction: column; min-height: 0; min-width: 0; z-index: 2; transition: opacity 0.2s, filter 0.2s; }
+.map[data-mode="flow"] .node { position: relative; height: 380px; }
+.map[data-mode="flow"] .node + .node { margin-top: 56px; }
+.map .node h3 { font-size: 14.5px; line-height: 1.25; }
+.map .sub { font-size: 12.5px; line-height: 1.25; margin: 1px 0 2px; }
+.map .ctl:empty { display: none; }
+.map .box { flex: 1; min-height: 0; position: relative; overflow: hidden; }
+.map .box svg { position: absolute; inset: 0; max-width: none; }
+.map .nomsg { margin: 8px 4px; font-size: 14px; line-height: 1.4; color: var(--mute); }
+.foot { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex: none; }
+.foot .src { margin: 0; font-size: 12px; }
+.foot details summary { font-size: 12px; padding: 2px 0; white-space: nowrap; }
+.foot details .tbl { position: absolute; left: 6px; right: 6px; top: 6px; bottom: 28px; max-height: none; background: #fff; border: 3px solid var(--ink); z-index: 6; margin: 0; }
+.gate { position: absolute; top: -3px; left: -3px; z-index: 3; background: var(--yellow); border: 3px solid var(--ink); font: 11px var(--px); padding: 4px 6px; color: var(--ink); }
+.map .node h3 { padding-left: 26px; }
+/* the road: behind the cards (z-index 0), vehicle between road and cards (1) */
+.road { position: absolute; left: 0; top: 0; z-index: 0; pointer-events: none; overflow: visible; }
+.road path { fill: none; stroke-linejoin: miter; stroke-linecap: butt; stroke-miterlimit: 10; }
+.road .t-outline { stroke: var(--ink); stroke-width: 28; }
+.road .t-kerb { stroke: #8a8aa0; stroke-width: 24; }
+.road .t-asphalt { stroke: var(--road); stroke-width: 18; }
+.road .t-lit { stroke: var(--yellow); stroke-width: 3; stroke-dasharray: 10 10; }
+.road-veh { position: absolute; left: 0; top: 0; z-index: 1; width: auto; pointer-events: none; will-change: transform; visibility: hidden; }
+.road-start, .road-end { position: absolute; z-index: 3; font: 10px/1.5 var(--px); background: var(--yellow); color: var(--ink); border: 3px solid var(--ink); padding: 1px 6px; white-space: nowrap; text-decoration: none; }
+.road-end:hover, .road-end:focus-visible { background: var(--ink); color: var(--yellow); }
+.road-pause { position: absolute; right: 6px; top: 0; z-index: 4; min-height: 28px; padding: 0 8px; font-size: 12px; box-shadow: 2px 2px 0 var(--ink); }
+/* highlight: other charts fade, the chosen one gets a blinking pixel frame */
+.map.hl-on .node:not(.is-hl)::after { content: ""; position: absolute; inset: 0; z-index: 5; background: rgba(255, 255, 255, 0.72); pointer-events: none; } /* fade without letting the road show through */
+.map .node.is-hl { outline: 6px solid var(--acc); outline-offset: 2px; }
+@media (prefers-reduced-motion: no-preference) {
+  .map .node.is-hl { animation: blinkFrame 1s steps(2) infinite; }
+  .pulse { animation: pulseSvg 1s steps(2) infinite; }
+  @keyframes blinkFrame { 50% { outline-color: var(--yellow); } }
+  @keyframes pulseSvg { 50% { opacity: 0.35; } }
+}
+html[data-aud="gov"] .road, html[data-aud="gov"] .road-start, html[data-aud="gov"] .road-end, html[data-aud="gov"] .road-veh, html[data-aud="gov"] .road-pause, html[data-aud="gov"] .gate { display: none; }
+html[data-aud="gov"] .stage:not(.fit) .map { padding: 4px; }
+
+/* ---------- fixed LINKED VIEW bar ---------- */
+#bar.linkbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; padding: 6px 12px calc(6px + env(safe-area-inset-bottom, 0px)); background: #fff; border-top: 4px solid var(--ink); font-size: 14px; }
+.linkbar .lb-title { font: 11px var(--px); background: var(--acc); color: #fff; padding: 5px 8px; white-space: nowrap; }
+.linkbar label { display: inline-flex; align-items: center; gap: 6px; font-weight: 700; margin: 0; }
+.linkbar label output { min-width: 2.6em; text-align: center; background: #ede7f6; border: 2px solid var(--acc); padding: 0 4px; }
+.linkbar input[type="range"] { width: 150px; accent-color: var(--acc); }
+.linkbar select { font: inherit; min-height: 32px; border: 3px solid var(--ink); background: #fff; color: var(--ink); padding: 0 6px; }
+.linkbar .btn { min-height: 32px; padding: 2px 10px; font-size: 13px; box-shadow: 2px 2px 0 var(--ink); }
+.linkbar .btn[aria-pressed="true"] { background: var(--acc); color: #fff; }
+.linkbar .seg { display: inline-flex; gap: 6px; }
+.lb-more { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; }
+.lb-toggle { display: none !important; }
+.lb-hint { margin-left: auto; font-size: 12.5px; color: var(--mute); }
+@media (max-width: 1500px) { .lb-hint { display: none; } }
+@media (max-width: 760px) {
+  .linkbar .lb-title { display: none; }
+  .linkbar input[type="range"] { width: 120px; }
+  .lb-toggle { display: inline-flex !important; margin-left: auto; }
+  .lb-more { display: none; position: absolute; left: 0; right: 0; bottom: 100%; background: #fff; border-top: 4px solid var(--ink); padding: 8px 12px; }
+  #bar.open .lb-more { display: flex; }
+}
+
+/* ---------- Action Plan ---------- */
+.plan { max-width: 1100px; margin: 0 auto; padding: 40px 16px 8px; scroll-margin-top: calc(var(--navh) + var(--trailh)); }
+.plan:focus { outline: none; }
+.plan-head { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 8px; }
+.plan-head h2 { margin: 0; font-size: clamp(14px, 2vw, 22px); }
+.plan .card { margin: 0 0 22px; }
+.plan .card h3 { display: inline-block; margin: 0 0 10px; padding: 6px 8px; background: var(--ink); color: #fff; font: 12px/1.5 var(--px); }
+.plan-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }
+.plan-grid .card { margin: 0 0 22px; }
+@media (max-width: 860px) { .plan-grid { grid-template-columns: 1fr; gap: 0; } }
+.finds ul { margin: 0; padding-left: 20px; } .finds li { margin: 0 0 8px; }
+.card.rec { background: var(--yellow); }
+.rec-title { margin: 0 0 6px; font-weight: 700; font-size: 20px; line-height: 1.3; }
+.card.rec .cite { color: var(--ink); }
+.plan .btn.show[aria-pressed="true"] { background: var(--acc); color: #fff; }
+.srcs { list-style: none; margin: 12px 0 0; padding: 0; }
+.srcs li { display: flex; gap: 10px; align-items: flex-start; margin: 8px 0; font-size: 15px; line-height: 1.4; }
+.btn.art { white-space: nowrap; min-height: 36px; padding: 4px 10px; font-size: 14px; flex: none; }
+.steps ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 18px; }
+.steps > ol > li { border-top: 3px dotted var(--ink); padding-top: 14px; }
+.steps > ol > li:first-child { border-top: 0; padding-top: 0; }
+.step-main { display: flex; gap: 12px; align-items: flex-start; }
+.step-n { flex: none; width: 28px; height: 28px; display: inline-flex; align-items: center; justify-content: center; background: var(--ink); color: #fff; font: 12px var(--px); border: 3px solid var(--ink); }
+.step-act { margin: 10px 0 0 40px; }
+.steps .srcs { margin-left: 40px; }
+.steps .gap, .steps .cav { margin: 16px 0 0; }
+.steps .cav { font-size: 14px; color: var(--mute); border-top: 2px solid var(--ink); padding-top: 8px; }
+.refs { list-style: none; padding: 0; margin: 4px 0 0; font-size: 14.5px; line-height: 1.5; }
+.refs li { padding-left: 2em; text-indent: -2em; margin: 0 0 8px; overflow-wrap: anywhere; } /* APA 7 hanging indent */
+.chap-nav { max-width: 1100px; margin: 8px auto 0; padding: 0 16px 24px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; }
+
+/* ---------- footer ---------- */
+footer.site-foot, html[data-aud] footer.site-foot { max-width: none; margin: 48px 0 0; padding: 0; background: var(--ink); color: #fff; border: 0; border-top: 6px solid var(--yellow); border-radius: 0; box-shadow: none; }
+.foot-road { position: relative; height: 56px; background: var(--road); border-bottom: 8px solid #8a8aa0; overflow: hidden; }
+.foot-road::after { content: ""; position: absolute; left: 0; right: 0; top: 24px; height: 6px; background: repeating-linear-gradient(90deg, var(--yellow) 0 32px, transparent 32px 64px); }
+.foot-road img { position: absolute; bottom: 4px; height: 44px; z-index: 1; }
+.foot-grid { max-width: 1200px; margin: 0 auto; padding: 28px 20px 12px; display: grid; grid-template-columns: 1.7fr 1fr 1fr; gap: 32px; }
+@media (max-width: 900px) { .foot-grid { grid-template-columns: 1fr; } }
+.site-foot h2 { margin: 0 0 12px; font: 13px/1.6 var(--px); color: var(--yellow); }
+.site-foot a { color: #a9d8ff; }
+.site-foot .refs, .site-foot p, .site-foot summary { font-size: 15px; }
+.foot-note { margin: 12px 0; line-height: 1.5; }
+.foot-links { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.foot-links a { display: flex; align-items: center; gap: 10px; min-height: 36px; font-weight: 700; }
+.foot-links img { height: 24px; width: auto; }
+.site-foot details { margin: 10px 0; }
+.site-foot summary { cursor: pointer; font-weight: 700; padding: 6px 0; }
+.site-foot .data-sum { border-collapse: collapse; width: 100%; font-size: 14px; }
+.site-foot .data-sum caption { text-align: left; padding-bottom: 4px; font-weight: 700; }
+.site-foot .data-sum th, .site-foot .data-sum td { border: 2px solid #fff; padding: 5px 8px; text-align: left; vertical-align: top; }
+.site-foot .data-sum thead th { background: var(--yellow); color: var(--ink); }
+.site-foot .tbl-wrap { overflow-x: auto; }
+.foot-all { max-width: 1200px; margin: 0 auto; padding: 0 20px 28px; }
+
+.nav-links > :first-child { margin-left: auto; } .nav-links > :last-child { margin-right: auto; } /* centred when it fits, scrollable from the first link when it does not */
+.map .node.compact .sub { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } /* short cards keep the subtitle on one line; the full text stays in the page */
+.map .node.compact h3 { font-size: 13.5px; }
+@media (max-width: 1150px) { .linkbar .lb-title { display: none; } }
+
+/* ---------- v20 story arc: progress trail, act badges, act groups, bridge, merged-page tabs, context page ---------- */
+#trail { position: sticky; top: var(--navh); z-index: 19; background: var(--bg); border-bottom: 3px solid var(--ink); overflow-x: auto; }
+.trail-list { list-style: none; margin: 0 auto; padding: 4px 8px; display: flex; align-items: center; justify-content: center; gap: 0; width: max-content; min-width: 100%; box-sizing: border-box; }
+.trail-list li { display: flex; align-items: center; }
+.trail-list li + li::before { content: ""; width: 22px; height: 0; border-top: 3px dotted var(--ink); margin: 0 2px; } /* the dotted road between steps */
+#trail a { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 2px 10px; border: 3px solid var(--ink); background: #fff; color: var(--ink); font: 700 14px var(--body); text-decoration: none; white-space: nowrap; }
+#trail a:hover { background: #fff8c2; }
+#trail a[aria-current="step"] { background: var(--yellow); box-shadow: 3px 3px 0 var(--ink); }
+#trail .tr-n { display: inline-flex; align-items: center; justify-content: center; min-width: 22px; height: 22px; background: var(--ink); color: #fff; font: 11px var(--px); }
+#trail a.done .tr-n { background: var(--mute); }
+.badge.badge-act { background: var(--yellow); color: var(--ink); border: 3px solid var(--ink); box-shadow: none; }
+.act-group { margin: 22px 0 8px; }
+.act-label { display: inline-block; margin: 0; padding: 6px 10px; background: var(--ink); color: #fff; font: 13px/1.6 var(--px); }
+.act-group .lvl-grid { margin: 14px 0 22px; }
+.lvl-x img { height: 64px; }
+/* bridge: what we found + the question it raises + Next */
+.bridge { display: grid; gap: 8px; margin: 28px 0 8px; padding: 16px 18px; background: #fff; border: 4px solid var(--ink); box-shadow: 6px 6px 0 var(--ink); }
+.chapter-page > .bridge { width: min(1100px, calc(100% - 32px)); margin: 28px auto 8px; box-sizing: border-box; }
+.bridge p { margin: 0; line-height: 1.45; }
+.bridge-tag { justify-self: start; padding: 6px 8px; background: var(--ink); color: #fff; font: 11px/1.4 var(--px); }
+.bridge-q { font-size: 1.05em; }
+.bridge-next { justify-self: end; text-decoration: none; }
+/* context chapters (When, Where): the same shell as a chapter page, no fixed bar, one chart */
+.context-page .stage { padding-bottom: 8px; }
+.ctx-lead { margin: 6px 0 0; max-width: 70ch; font-size: 17px; }
+.context-page .ctx-grid { grid-template-columns: minmax(0, 1fr); max-width: 980px; width: 100%; margin: 8px auto 0; }
+@media (max-width: 700px) { #trail a { padding: 2px 8px; } .trail-list li + li::before { width: 10px; } .bridge-next { justify-self: stretch; text-align: center; } }
+html[data-aud="gov"] .act-label, html[data-aud="gov"] .bridge-tag, html[data-aud="gov"] #trail .tr-n { font-family: var(--body); font-weight: 700; }
+
+/* ---------- v20 part 2D: pixel-font headings wrap cleanly, nothing clips or pushes the page sideways (320 to 1440 px) ----------
+   Press Start 2P is a wide font (every letter is 1em wide), so long words and nowrap badges used to run past their box and were cut by body { overflow-x: hidden }.
+   Fix: (1) every heading / badge / label may break inside a long word when it must (overflow-wrap: anywhere, which also lowers its min-content width so flex and
+   grid items can shrink), (2) badges wrap instead of nowrap, (3) the chapter title takes the rest of its row, (4) the pixel sizes get a smaller floor on phones. */
+h1, h2, h3, h4, .badge, .kicker, .bignum, .btn, .lead, .act-label, .bridge-tag, .hl-tag, .lvl b, .lvl-s, .lvl-go, .in-cap b, .in-cap span, .gate-title, .end-sub, .gate-opt b, .gate-opt span, .plan-head h2, .road-start, .road-end { overflow-wrap: anywhere; min-width: 0; max-width: 100%; }
+h1 { font-size: clamp(16px, 3.6vw, 38px); }
+h2 { font-size: clamp(14px, 2.6vw, 28px); }
+.act h2 { font-size: clamp(14px, 2.6vw, 26px); }
+.plan-head h2 { font-size: clamp(13px, 2vw, 22px); }
+.s-head > * { min-width: 0; }
+.s-head .badge { white-space: normal; max-width: 100%; }
+.s-head h2 { flex: 1 1 12em; }
+.s-head .btn.back { white-space: normal; }
+.bignum { white-space: normal; }
+.lvl { min-width: 0; }
+.lvl b:first-of-type { font-size: clamp(11px, 3.4vw, 13px); }
+.bridge-next { max-width: 100%; white-space: normal; text-align: center; }
+.act-label { max-width: 100%; }
+@media (max-width: 420px) { .badge, .act-label { font-size: 10px; } .act h2 { line-height: 1.6; } .in-cap b { font-size: 13px; } }
+/* the ACTION PLAN sign sits centred on the end of the road (js/storymap.js); on phones the road ends near the right edge, so the sign wraps to two lines instead of running past the window */
+@media (max-width: 480px) { .road-end { white-space: normal; width: 8.5em; text-align: center; line-height: 1.4; } }
+/* Action Plan source rows: the button stays on one line, the explanation wraps under it on phones (it used to push the page 7-13 px wider at 320 px) */
+.srcs li { flex-wrap: wrap; min-width: 0; }
+.why-src { flex: 1 1 14em; min-width: 0; overflow-wrap: anywhere; }
+.steps .srcs, .step-act { min-width: 0; max-width: calc(100% - 40px); }
+
+/* ---------- v20 part 2A: Hook chart (js/narrative.js introChart) ---------- */
+.hook-card .nchart { display: grid; gap: 6px; }
+.hk-legend { list-style: none; margin: 0 0 4px; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 22px; font-size: 15px; } /* outside the plot */
+.hk-legend li { display: flex; align-items: flex-start; gap: 8px; min-width: 0; overflow-wrap: anywhere; }
+.hk-sw { flex: none; width: 16px; height: 16px; display: inline-block; margin-top: 3px; } /* same fill and same size as the marks (one scale for cases and deaths) */
+.hk-cap { margin: 0; font-size: 14px; }
+.hk-title { margin: 14px 0 0; font-size: 18px; }
+.hk-units svg, .hk-ratio svg { display: block; width: 100%; height: auto; max-width: 100%; }
+.hk-hit:focus-visible { outline: 3px solid var(--acc); outline-offset: 2px; }
+.hk-pt:focus-visible { outline: 3px solid var(--acc); outline-offset: 3px; }
+
+/* ---------- v20 part 2B: chapter When (js/when.js) ---------- */
+.context-page .ctx-grid { max-width: 1100px; }
+.hm-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; font-size: 14px; }
+.hm-ramp { display: inline-block; width: 180px; max-width: 100%; height: 16px; border: 2px solid var(--ink); } /* the grey ramp used by the cells (outside the plot) */
+.hm-notes { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 6px; font-size: 14px; font-weight: 700; color: var(--acc); }
+.hm-notes:empty { display: none; }
+.hm-sw { display: inline-block; width: 14px; height: 14px; border: 3px solid var(--acc); vertical-align: -2px; margin-right: 4px; } /* same outline as in the heatmap */
+.hm-cap { margin: 6px 0 0; font-size: 14px; }
+.ln-read { margin: 0; min-height: 1.4em; font-size: 14px; font-weight: 700; color: var(--acc); }
+.hm-cell:focus-visible, .ln-pt:focus-visible, .rb-bar:focus-visible { outline: 3px solid var(--acc); outline-offset: 2px; }
+.context-page .ctx-grid svg { max-width: 100%; }
+
+/* ---------- v20 part 2C: chapter Where (js/where.js) ---------- */
+.where-notes { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 6px; font-size: 14px; }
+.where-notes li { padding-left: 12px; border-left: 4px solid var(--ink); }
+.lol-dot:focus-visible, .rm-pt:focus-visible { outline: 3px solid var(--acc); outline-offset: 3px; }
+.hk-legend svg { flex: none; margin-top: 1px; }
+
+/* ---------- v20 part 3: chapter Smaller groups (js/small.js, tablist in js/chapter.js) ---------- */
+.small-intro { max-width: 1560px; margin: 0 auto; padding: 8px 12px 0; display: flex; flex-direction: column; gap: 6px; }
+.small-intro #smallChart { max-width: 1100px; width: 100%; }
+.small-note { margin: 4px 0 2px; font-weight: 700; font-size: 16px; }
+.small-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 10px; }
+.small-tabs .btn { min-height: 44px; text-decoration: none; }
+.small-tabs .btn[aria-selected="true"] { background: var(--ink); color: #fff; }
+.small-tabs .btn:focus-visible { outline: 3px solid var(--acc); outline-offset: 3px; }
+.grp-h { margin: 0; font-size: clamp(14px, 1.8vw, 18px); flex: 1 1 12em; min-width: 0; overflow-wrap: anywhere; }
+.sm-pt:focus-visible { outline: 3px solid var(--acc); outline-offset: 3px; }
